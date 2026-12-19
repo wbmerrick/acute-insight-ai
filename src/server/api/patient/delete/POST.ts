@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { db } from '../../../db/client.js';
-import { user, visits, session as sessionTable, account as accountTable, twoFactor, patientProfiles } from '../../../db/schema.js';
+import { user, visits, session as sessionTable, account as accountTable, twoFactor, patientProfiles, intakeSessions } from '../../../db/schema.js';
 import { requirePatient, logErr } from '../../../lib/dispatch.js';
 import { audit } from '../../../lib/audit.js';
 import { requireRecentAuth } from '../../../lib/reauth.js';
@@ -13,6 +13,8 @@ import { settleCancelledVisit } from '../../../lib/stripe.js';
  *   deidentify  — remove identity and access (name, email, phone, DOB, sessions, MFA) but keep the
  *                 clinical record (intakes, briefs, visits, check-ins) under a tombstone user, for
  *                 jurisdictions where the practice must retain medical records after the patient leaves.
+ * A patient with any clinic (practice) intake is always de-identified, never hard-deleted:
+ * those intakes belong to the clinic's medical record.
  *
  * Delete my account. Body: { confirmEmail }. Refused while a visit is accepted
  * (a clinician is mid-care); queued requests are cancelled and any card hold
@@ -62,7 +64,13 @@ export default async function handler(req: Request, res: Response) {
       const hasLedger = mine.some(
         (v) => v.paymentStatus === 'captured' || v.paymentStatus === 'refunded' || v.payoutStatus === 'owed' || v.payoutStatus === 'transferred',
       );
-      const mode = configured === 'deidentify' || hasLedger ? 'deidentify' : 'delete';
+      // An intake taken for a clinic is part of that clinic's medical record, which the
+      // clinic must retain — the patient's identity and access go, the record stays.
+      const [{ clinicRecords }] = await tx
+        .select({ clinicRecords: sql<number>`count(*)::int` })
+        .from(intakeSessions)
+        .where(and(eq(intakeSessions.userId, userId), isNotNull(intakeSessions.practiceId)));
+      const mode = configured === 'deidentify' || hasLedger || clinicRecords > 0 ? 'deidentify' : 'delete';
 
       if (mode === 'deidentify') {
         // Identity and access go; the clinical (and financial) record stays under a tombstone.

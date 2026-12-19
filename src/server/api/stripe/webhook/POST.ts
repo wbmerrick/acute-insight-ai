@@ -5,6 +5,7 @@ import { visits, clinicianProfiles } from '../../../db/schema.js';
 import { verifyWebhook, releasePayment } from '../../../lib/stripe.js';
 import { logErr, publicBaseUrl } from '../../../lib/dispatch.js';
 import { notifyClinicians } from '../../dispatch/visits/POST.js';
+import { handleBillingWebhook } from '../../../lib/billing.js';
 
 /**
  * Stripe → us. Registered with express.raw so the signature can be checked on
@@ -28,6 +29,8 @@ export default async function handler(req: Request, res: Response) {
 
   try {
     const obj = event.data.object;
+    // Practice subscriptions (usage-based billing) carry metadata.kind = practice_billing.
+    if (await handleBillingWebhook(event.type, obj)) return res.json({ received: true });
     const visitId = Number((obj.metadata as Record<string, string> | undefined)?.visit_id ?? obj.client_reference_id);
 
     if (event.type === 'checkout.session.completed' && Number.isInteger(visitId)) {

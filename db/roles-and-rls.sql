@@ -23,6 +23,9 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO ac
 -- Append-only audit trail
 REVOKE UPDATE, DELETE, TRUNCATE ON audit_events FROM acute_app;
 
+-- Billing records: the app may mark a usage row reported, never delete one.
+REVOKE DELETE, TRUNCATE ON usage_events FROM acute_app;
+
 -- Row-level security: enabled on every table so that nothing is readable through
 -- Supabase's PostgREST/anon paths. The app role gets an explicit allow-all policy;
 -- authorization is enforced in the server (session role + PROVIDER_SCOPE).
@@ -32,7 +35,8 @@ BEGIN
   FOREACH t IN ARRAY ARRAY[
     'user','session','account','verification','two_factor',
     'intake_sessions','access_requests','patient_profiles','clinician_profiles',
-    'visits','checkins','clinician_online_log','audit_events','patient_assignments','beta_chat_stats'
+    'visits','checkins','clinician_online_log','audit_events','patient_assignments','beta_chat_stats',
+    'practices','practice_members','practice_invites','usage_events'
   ] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename=t AND policyname='app_all_'||t) THEN

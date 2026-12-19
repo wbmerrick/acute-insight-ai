@@ -47,7 +47,7 @@ export default async function handler(req: Request, res: Response) {
     const briefRows = await db
       .select({ brief: intakeSessions.aiBrief })
       .from(intakeSessions)
-      .where(and(eq(intakeSessions.status, 'complete'), gte(intakeSessions.createdAt, from)));
+      .where(and(eq(intakeSessions.status, 'complete'), gte(intakeSessions.createdAt, from), eq(intakeSessions.sample, false))); // seeded demo briefs are not real model output
     let briefModel = 0, briefFallback = 0, briefUnmarked = 0;
     for (const r of briefRows) {
       const src = (r.brief as { source?: unknown } | null)?.source;

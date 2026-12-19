@@ -479,6 +479,13 @@ function DashboardContent() {
 
           <div className="flex items-center gap-3">
             <Link
+              to="/practice"
+              className="text-xs font-semibold px-3 py-1.5 rounded-full transition-colors"
+              style={{ border: '1px solid hsl(var(--border-subtle))', color: 'hsl(var(--foreground))', fontFamily: 'var(--font-heading)' }}
+            >
+              Clinic
+            </Link>
+            <Link
               to="/clinician"
               className="text-xs font-semibold px-3 py-1.5 rounded-full transition-colors"
               style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.35)', fontFamily: 'var(--font-heading)' }}

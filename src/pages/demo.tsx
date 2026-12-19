@@ -419,6 +419,9 @@ export default function DemoPage() {
               <Link to="/providers" className="inline-flex items-center justify-center px-7 py-3.5 rounded-xl text-base font-semibold transition hover:border-foreground/40" style={{ color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border-subtle))', fontFamily: 'var(--font-heading)' }}>
                 For providers
               </Link>
+              <Link to="/demo/clinic" className="inline-flex items-center justify-center px-7 py-3.5 rounded-xl text-base font-semibold transition hover:border-foreground/40" style={{ color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border-subtle))', fontFamily: 'var(--font-heading)' }}>
+                See the clinic dashboard
+              </Link>
             </div>
           </div>
         </section>

@@ -1,5 +1,6 @@
 import { useState, FormEvent } from 'react';
-import { Navigate, useNavigate, Link } from 'react-router';
+import { Navigate, useNavigate, useLocation, Link } from 'react-router';
+import { toSafeInternalPath } from '@/lib/auth/safe-redirect';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { signUp, useSession } from '@/lib/auth/auth-client';
 import { signup } from 'virtual:content';
@@ -7,6 +8,9 @@ import { signup } from 'virtual:content';
 export default function SignupPage() {
   const { isAuthenticated, isPending } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
+  // e.g. a clinic invite (/practice/join?token=…) or clinic setup (/practice) — same-site paths only.
+  const next = toSafeInternalPath(new URLSearchParams(location.search).get('from')) ?? '/portal';
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -14,7 +18,7 @@ export default function SignupPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  if (isAuthenticated) return <Navigate to="/portal" replace />;
+  if (isAuthenticated) return <Navigate to={next} replace />;
 
   function validatePassword(pwd: string): string | null {
     if (pwd.length < 8) return 'Password must be at least 8 characters';
@@ -36,7 +40,7 @@ export default function SignupPage() {
         setError(result.error.message || 'Could not create account.');
         return;
       }
-      navigate('/portal', { replace: true });
+      navigate(next, { replace: true });
     } catch {
       setError('An error occurred. Please try again.');
     } finally {

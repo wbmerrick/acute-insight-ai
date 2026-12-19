@@ -1,8 +1,9 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
-import { intakeSessions, visits, clinicianProfiles } from '../../../db/schema.js';
+import { intakeSessions, visits, clinicianProfiles, practices } from '../../../db/schema.js';
 import { eq, desc } from 'drizzle-orm';
 import { requireSession } from '../../../lib/session.js';
+import { coercePracticeConfig } from '../../../lib/practice.js';
 
 /** The patient's intakes, each with its dispatch visit (if they requested a clinician). */
 export default async function handler(req: Request, res: Response) {
@@ -22,16 +23,21 @@ export default async function handler(req: Request, res: Response) {
         visitAmountCents: visits.amountCents,
         clinicianName: clinicianProfiles.displayName,
         clinicianCredential: clinicianProfiles.credential,
+        practiceName: practices.name,
+        practiceConfig: practices.config,
       })
       .from(intakeSessions)
       .leftJoin(visits, eq(visits.intakeSessionId, intakeSessions.id))
       .leftJoin(clinicianProfiles, eq(clinicianProfiles.userId, visits.clinicianUserId))
+      .leftJoin(practices, eq(practices.id, intakeSessions.practiceId))
       .where(eq(intakeSessions.userId, session.userId))
       .orderBy(desc(intakeSessions.createdAt));
 
     res.json(
       rows.map((r) => ({
         ...r.intake,
+        // A clinic's intake: the clinic follows up, not the open marketplace.
+        practice: r.intake.practiceId ? { name: r.practiceName, phone: coercePracticeConfig(r.practiceConfig).clinicPhone } : null,
         visit: r.visitId
           ? {
               id: r.visitId,

@@ -25,6 +25,10 @@ const PrivacyPage = lazy(() => import('./pages/privacy'));
 const TermsPage = lazy(() => import('./pages/terms'));
 const SecurityPage = lazy(() => import('./pages/security'));
 const AccessibilityPage = lazy(() => import('./pages/accessibility'));
+const PracticePage = lazy(() => import('./pages/practice/index'));
+const PracticeJoinPage = lazy(() => import('./pages/practice/join'));
+const ClinicIntakePage = lazy(() => import('./pages/clinic-intake'));
+const DemoClinicPage = lazy(() => import('./pages/demo-clinic'));
 
 export const routes: RouteObject[] = [
   {
@@ -94,6 +98,22 @@ export const routes: RouteObject[] = [
   {
     path: '/demo',
     element: <DemoPage />,
+  },
+  {
+    path: '/demo/clinic',
+    element: <DemoClinicPage />,
+  },
+  {
+    path: '/practice',
+    element: <PracticePage />,
+  },
+  {
+    path: '/practice/join',
+    element: <PracticeJoinPage />,
+  },
+  {
+    path: '/p/:slug',
+    element: <ClinicIntakePage />,
   },
   {
     path: '/privacy',

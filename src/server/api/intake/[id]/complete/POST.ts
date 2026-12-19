@@ -9,6 +9,8 @@ import { applyAcuityFloor } from '../../../../../lib/clinical-brief.js';
 import { scheduleCheckin, intakeCheckinReason, resolveCheckin, notifyClinicianOfEscalation } from '../../../../lib/companion.js';
 import { audit } from '../../../../lib/audit.js';
 import { publicBaseUrl } from '../../../../lib/dispatch.js';
+import { recordIntakeUsage } from '../../../../lib/tenancy.js';
+import { reportUsage } from '../../../../lib/billing.js';
 
 interface QAPair {
   questionId: string;
@@ -43,7 +45,7 @@ export default async function handler(req: Request, res: Response) {
 
     // Verify ownership before doing any work
     const [existing] = await db
-      .select({ id: intakeSessions.id, status: intakeSessions.status })
+      .select({ id: intakeSessions.id, status: intakeSessions.status, practiceId: intakeSessions.practiceId, sample: intakeSessions.sample })
       .from(intakeSessions)
       .where(and(eq(intakeSessions.id, intakeId), eq(intakeSessions.userId, session.userId)))
       .limit(1);
@@ -93,6 +95,17 @@ export default async function handler(req: Request, res: Response) {
       .returning({ id: intakeSessions.id });
     if (!completed) return res.status(409).json({ error: 'This intake is already complete. Start a new one for anything new.' });
 
+    // Practice intake → one billable unit. Recorded after the clinical record is safe;
+    // a billing failure is logged and swept later, never surfaced to the patient.
+    if (existing.practiceId && !existing.sample) {
+      try {
+        const usage = await recordIntakeUsage(intakeId, existing.practiceId);
+        if (usage && usage.reportStatus === 'pending') void reportUsage(usage.id);
+      } catch (err) {
+        console.error(JSON.stringify({ event: 'intake.complete.usage_failed', error: err instanceof Error ? err.message : String(err) }));
+      }
+    }
+
     // Companion: this intake either answers a check-in (and may escalate) or earns one.
     let checkin: { escalated: boolean; note: string | null; intakeSessionId?: number } | null = null;
     try {
@@ -120,7 +133,7 @@ export default async function handler(req: Request, res: Response) {
       console.error(JSON.stringify({ event: 'intake.complete.checkin_failed', error: err instanceof Error ? err.message : String(err) }));
     }
 
-    audit(req, { action: 'intake.complete', actorUserId: session.userId, actorRole: 'patient', resourceType: 'intake', resourceId: intakeId, patientUserId: session.userId, meta: { acuity: brief.disposition.level, checkinId: checkinId ?? null, escalated: checkin?.escalated ?? null } });
+    audit(req, { action: 'intake.complete', actorUserId: session.userId, actorRole: 'patient', resourceType: 'intake', resourceId: intakeId, patientUserId: session.userId, practiceId: existing.practiceId ?? null, meta: { acuity: brief.disposition.level, checkinId: checkinId ?? null, escalated: checkin?.escalated ?? null } });
     res.json({ ok: true, aiSummary: brief.summary, aiFlags: brief.flags, disposition: brief.disposition, checkin });
   } catch (error) {
     console.error(

@@ -48,6 +48,20 @@ import companion__checkins__id__answer__post from "./api/companion/checkins/[id]
 import companion__run__get from "./api/companion/run/GET";
 import provider__checkins__get from "./api/provider/checkins/GET";
 import provider__checkins__id__acknowledge__post from "./api/provider/checkins/[id]/acknowledge/POST";
+import practice__get from "./api/practice/GET";
+import practice__post from "./api/practice/POST";
+import practice__id__get from "./api/practice/[id]/GET";
+import practice__id__put from "./api/practice/[id]/PUT";
+import practice__id__team__get from "./api/practice/[id]/team/GET";
+import practice__id__invites__post from "./api/practice/[id]/invites/POST";
+import practice__id__members__userId__remove__post from "./api/practice/[id]/members/[userId]/remove/POST";
+import practice__id__billing__checkout__post from "./api/practice/[id]/billing/checkout/POST";
+import practice__id__billing__portal__post from "./api/practice/[id]/billing/portal/POST";
+import practice__invites__accept__post from "./api/practice/invites/accept/POST";
+import practice__billing__sweep__get from "./api/practice/billing/sweep/GET";
+import public__practice__slug__get from "./api/public/practice/[slug]/GET";
+import public__practice__slug__eligibility__post from "./api/public/practice/[slug]/eligibility/POST";
+import demo__practice__get from "./api/demo/practice/GET";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -343,6 +357,9 @@ const rlRequest = rateLimit({ name: "visit-request", limit: 5, windowMs: 60 * MI
 const rlIntake = rateLimit({ name: "intake", limit: 30, windowMs: 60 * MIN }); // start + complete: each complete is a model call
 const rlAnswer = rateLimit({ name: "checkin-answer", limit: 20, windowMs: 60 * MIN });
 const rlAccess = rateLimit({ name: "access-request", limit: 5, windowMs: 60 * MIN, key: byIp });
+const rlPractice = rateLimit({ name: "practice-create", limit: 5, windowMs: 60 * MIN });
+const rlInvite = rateLimit({ name: "practice-invite", limit: 30, windowMs: 60 * MIN });
+const rlPublic = rateLimit({ name: "public-read", limit: 120, windowMs: 10 * MIN, key: byIp });
 
 // Step-up password confirmation ("sudo mode") — registered before the
 // better-auth catch-all so this path is ours; same brute-force limit as sign-in.
@@ -390,6 +407,21 @@ app.post("/api/companion/checkins/:id/answer", rlAnswer, companion__checkins__id
 app.get("/api/companion/run", companion__run__get);
 app.get("/api/provider/checkins", provider__checkins__get);
 app.post("/api/provider/checkins/:id/acknowledge", provider__checkins__id__acknowledge__post);
+// Practices (multi-tenant clinics). Literal paths before /:id.
+app.get("/api/practice/billing/sweep", practice__billing__sweep__get);
+app.post("/api/practice/invites/accept", rlAuth, practice__invites__accept__post);
+app.get("/api/practice", practice__get);
+app.post("/api/practice", rlPractice, practice__post);
+app.get("/api/practice/:id", practice__id__get);
+app.put("/api/practice/:id", practice__id__put);
+app.get("/api/practice/:id/team", practice__id__team__get);
+app.post("/api/practice/:id/invites", rlInvite, practice__id__invites__post);
+app.post("/api/practice/:id/members/:userId/remove", practice__id__members__userId__remove__post);
+app.post("/api/practice/:id/billing/checkout", practice__id__billing__checkout__post);
+app.post("/api/practice/:id/billing/portal", practice__id__billing__portal__post);
+app.get("/api/public/practice/:slug", rlPublic, public__practice__slug__get);
+app.post("/api/public/practice/:slug/eligibility", rlPublic, public__practice__slug__eligibility__post);
+app.get("/api/demo/practice", rlPublic, demo__practice__get);
 // </api-registrations>
 
 // Error middleware must be registered AFTER the routes it protects; Express
