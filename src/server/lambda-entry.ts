@@ -121,6 +121,14 @@ async function runTask(e: TaskEvent): Promise<unknown> {
       }
       return { ok: true, counts };
     }
+    if (e.task === 'make-admin') {
+      // Grants Acute Insight platform-admin rights to an existing account (sign up first).
+      const email = (e.arg ?? '').trim().toLowerCase();
+      if (!email.includes('@')) return { ok: false, error: 'make-admin needs arg = the account email' };
+      const r = await client.query(`update "user" set is_admin = true where lower(email) = $1 returning id`, [email]);
+      if (r.rowCount === 0) return { ok: false, error: `no account with email ${email}; sign up on the site first` };
+      return { ok: true, admin: email };
+    }
     if (e.task === 'run-sql') {
       // Restore: a data-only pg_dump (--data-only --column-inserts) uploaded to the ops bucket,
       // loaded into the schema `migrate` built. Refuses a database that already has accounts.

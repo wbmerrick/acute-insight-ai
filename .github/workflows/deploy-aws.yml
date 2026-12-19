@@ -13,9 +13,9 @@ on:
         description: Admin task to run on the ops function after deploying
         type: choice
         default: none
-        options: [none, health, migrate, seed-demo]
+        options: [none, health, migrate, make-admin, seed-demo, counts]
       task_arg:
-        description: "seed-demo: owner email (optional)"
+        description: "make-admin: your account email · seed-demo: owner email (optional)"
         required: false
 
 permissions:

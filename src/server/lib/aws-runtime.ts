@@ -12,7 +12,7 @@
 export const CRON_PATHS = ['/api/dispatch/sweep', '/api/companion/run', '/api/practice/billing/sweep'] as const;
 export type CronPath = (typeof CRON_PATHS)[number];
 
-export const TASKS = ['migrate', 'baseline', 'run-sql', 'seed-demo', 'health', 'counts'] as const;
+export const TASKS = ['migrate', 'baseline', 'run-sql', 'seed-demo', 'health', 'counts', 'make-admin'] as const;
 export type TaskName = (typeof TASKS)[number];
 
 export interface CronEvent {
