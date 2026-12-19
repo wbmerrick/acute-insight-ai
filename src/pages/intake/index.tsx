@@ -18,6 +18,15 @@ import { detectEmergency, mentionsSelfHarm } from '@/server/lib/intake-fallback'
 
 const ASSISTANT = 'Ace';
 
+/** Set when the intake runs under a clinic's link (/p/:slug) — see src/pages/clinic-intake.tsx. */
+export interface ClinicContext {
+  slug: string;
+  name: string;
+  welcomeMessage: string | null;
+  clinicPhone: string | null;
+  eligibility: { dateOfBirth: string; state: string; payer: string };
+}
+
 const CHIPS = [
   'Sick — need care today',
   'A new pain or symptom',
@@ -146,7 +155,7 @@ function AccountModal({ onClose, onAuthed }: { onClose: () => void; onAuthed: ()
 }
 
 // ─── Complete screen ──────────────────────────────────────────────────────────
-function CompleteScreen({ onReset, onPortal, disposition, intakeId, escalation }: { onReset: () => void; onPortal: () => void; disposition?: Disposition | null; intakeId?: number | null; escalation?: { escalated: boolean; note: string | null } | null }) {
+function CompleteScreen({ onReset, onPortal, disposition, intakeId, escalation, clinic }: { onReset: () => void; onPortal: () => void; disposition?: Disposition | null; intakeId?: number | null; escalation?: { escalated: boolean; note: string | null } | null; clinic?: ClinicContext }) {
   return (
     <div className="ace-chat" style={{ maxWidth: 620, margin: '0 auto' }}>
       <div style={{ textAlign: 'center' }}>
@@ -155,7 +164,9 @@ function CompleteScreen({ onReset, onPortal, disposition, intakeId, escalation }
         </div>
         <h1 className="display" style={{ fontSize: 'clamp(1.8rem,3.5vw,2.4rem)', color: 'hsl(var(--foreground))', marginBottom: 12 }}>Intake submitted.</h1>
         <p style={{ color: 'hsl(var(--text-dim))', lineHeight: 1.7, marginBottom: disposition ? 24 : 28, fontFamily: 'var(--font-sans)' }}>
-          Your provider will review your brief before your visit. You can see this intake any time in your portal.
+          {clinic
+            ? <>{clinic.name} has your intake and will review it before they contact you. You can see it any time in your portal.</>
+            : <>Your provider will review your brief before your visit. You can see this intake any time in your portal.</>}
         </p>
       </div>
       {escalation?.escalated && disposition && disposition.level !== 'emergency' && (
@@ -176,10 +187,15 @@ function CompleteScreen({ onReset, onPortal, disposition, intakeId, escalation }
           <p style={{ textAlign: 'center', fontSize: 12, color: 'hsl(var(--text-dimmer))', marginTop: 10, lineHeight: 1.5 }}>A suggestion based on what you shared — not a diagnosis. Your provider decides your care.</p>
         </div>
       )}
-      {disposition && intakeId && disposition.level !== 'emergency' && (
+      {disposition && intakeId && disposition.level !== 'emergency' && !clinic && (
         <div style={{ marginBottom: 28 }}>
           <RequestClinician intakeId={intakeId} disposition={disposition} />
         </div>
+      )}
+      {clinic && disposition && disposition.level !== 'emergency' && clinic.clinicPhone && (
+        <p style={{ textAlign: 'center', fontSize: 14, color: 'hsl(var(--text-dim))', marginBottom: 24 }}>
+          Questions before they reach you? Call {clinic.name} at <a href={`tel:${clinic.clinicPhone.replace(/[^0-9+]/g, '')}`} style={{ color: 'hsl(var(--primary))' }}>{clinic.clinicPhone}</a>.
+        </p>
       )}
       <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
         <button onClick={onPortal} style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', border: 0, borderRadius: 12, padding: '12px 24px', fontFamily: 'var(--font-heading)', fontWeight: 600, cursor: 'pointer' }}>Go to my portal</button>
@@ -673,7 +689,7 @@ function AceChat({ hasAccount, onNeedAccount, intakeId, onComplete, onPortal, in
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
-function IntakeFlow() {
+export function IntakeFlow({ clinic }: { clinic?: ClinicContext } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useSession();
@@ -694,12 +710,18 @@ function IntakeFlow() {
   const autoStartVoice = resetKey === 0 ? handoff.current.voice : undefined;
 
   const startedRef = useRef(false);
+  const [startError, setStartError] = useState<string | null>(null);
   const startIntake = useCallback(async () => {
     try {
-      const res = await fetch('/api/intake/start', { method: 'POST' });
-      if (res.ok) { const d = (await res.json()) as { id: number }; setIntakeId(d.id); }
+      const res = await fetch('/api/intake/start', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(clinic ? { practiceSlug: clinic.slug, eligibility: clinic.eligibility } : {}),
+      });
+      if (res.ok) { const d = (await res.json()) as { id: number }; setIntakeId(d.id); setStartError(null); }
+      else if (clinic) { const d = (await res.json().catch(() => ({}))) as { error?: string }; setStartError(d.error ?? 'This clinic can’t take your intake right now.'); }
     } catch { /* guest can still chat; session reserved after account */ }
-  }, []);
+  }, [clinic]);
 
   // Signed-in visitors get an intake session reserved up front.
   useEffect(() => {
@@ -714,7 +736,7 @@ function IntakeFlow() {
             <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)' }}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
             </div>
-            <span className="text-sm font-semibold text-foreground hidden sm:block" style={{ fontFamily: 'var(--font-heading)' }}>Acute Insight AI</span>
+            <span className="text-sm font-semibold text-foreground hidden sm:block" style={{ fontFamily: 'var(--font-heading)' }}>{clinic ? clinic.name : 'Acute Insight AI'}</span>
           </Link>
           <button onClick={() => navigate('/portal')} className="text-xs text-muted-foreground hover:text-foreground transition-colors" style={{ fontFamily: 'var(--font-sans)' }}>My portal</button>
         </div>
@@ -727,6 +749,7 @@ function IntakeFlow() {
               disposition={disposition}
               intakeId={intakeId}
               escalation={escalation}
+              clinic={clinic}
               onReset={() => { setDisposition(null); setEscalation(null); setPhase('chat'); setResetKey((k) => k + 1); void startIntake(); }}
               onPortal={() => navigate('/portal')}
             />
@@ -735,9 +758,14 @@ function IntakeFlow() {
               <div className="text-center mb-8 max-w-xl mx-auto">
                 <h1 className="display text-foreground mb-3" style={{ fontSize: 'clamp(2.2rem,5vw,3.4rem)' }}>Just ask.</h1>
                 <p className="text-base md:text-lg" style={{ color: 'hsl(var(--text-dim))', lineHeight: 1.6 }}>
-                  Talk or type with Ace, your AI intake assistant. Your provider reviews a structured brief before your visit.
+                  {clinic?.welcomeMessage ?? 'Talk or type with Ace, your AI intake assistant. Your provider reviews a structured brief before your visit.'}
                 </p>
               </div>
+              {startError && (
+                <div role="alert" style={{ maxWidth: 620, margin: '0 auto 20px', padding: '14px 16px', borderRadius: 14, background: 'hsl(var(--destructive) / 0.08)', border: '1px solid hsl(var(--destructive) / 0.35)', color: 'hsl(var(--foreground))', fontSize: 14, lineHeight: 1.6 }}>
+                  {startError}
+                </div>
+              )}
               <AceChat
                 key={resetKey}
                 hasAccount={!!user}

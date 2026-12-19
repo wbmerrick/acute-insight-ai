@@ -93,6 +93,69 @@ export const twoFactor = pgTable('two_factor', {
   index('two_factor_user_idx').on(t.userId),
 ]);
 
+// ─── Practices (tenants) ─────────────────────────────────────────────────────
+// A clinic that licenses Acute Insight. Its patients reach intake through the
+// practice link (/p/:slug); its own clinicians see only its intakes. Intakes
+// with no practice are the direct-to-consumer acuteinsight.ai path.
+
+export const practices = pgTable('practices', {
+  id: serial('id').primaryKey(),
+  slug: varchar('slug', { length: 48 }).notNull().unique(), // public intake link: /p/:slug
+  name: varchar('name', { length: 160 }).notNull(),
+  status: varchar('status', { length: 16 }).notNull().default('trial'), // trial | active | suspended
+  isDemo: boolean('is_demo').notNull().default(false), // sales demo practice — never billed
+  config: jsonb('config'), // PracticeConfig (src/server/lib/practice.ts): eligibility, branding, contact
+  // Billing: usage-based, per completed intake.
+  pricePerIntakeCents: integer('price_per_intake_cents').notNull().default(300),
+  includedIntakesPerMonth: integer('included_intakes_per_month').notNull().default(0), // free allowance each calendar month
+  billingEmail: varchar('billing_email', { length: 255 }),
+  stripeCustomerId: varchar('stripe_customer_id', { length: 80 }),
+  stripeSubscriptionId: varchar('stripe_subscription_id', { length: 80 }),
+  trialEndsAt: timestamp('trial_ends_at'),
+  createdBy: varchar('created_by', { length: 36 }).references(() => user.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at')
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+}, (t) => [
+  index('practices_created_by_idx').on(t.createdBy),
+  index('practices_stripe_customer_idx').on(t.stripeCustomerId),
+]);
+
+export const practiceMembers = pgTable('practice_members', {
+  id: serial('id').primaryKey(),
+  practiceId: integer('practice_id')
+    .notNull()
+    .references(() => practices.id, { onDelete: 'cascade' }),
+  userId: varchar('user_id', { length: 36 })
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  role: varchar('role', { length: 16 }).notNull().default('clinician'), // owner | admin | clinician
+  createdAt: timestamp('created_at').defaultNow(),
+}, (t) => [
+  unique('practice_members_practice_user_unique').on(t.practiceId, t.userId),
+  index('practice_members_user_idx').on(t.userId),
+]);
+
+export const practiceInvites = pgTable('practice_invites', {
+  id: serial('id').primaryKey(),
+  practiceId: integer('practice_id')
+    .notNull()
+    .references(() => practices.id, { onDelete: 'cascade' }),
+  email: varchar('email', { length: 255 }).notNull(),
+  role: varchar('role', { length: 16 }).notNull().default('clinician'),
+  tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(), // sha256 of the emailed token; the token itself is never stored
+  invitedBy: varchar('invited_by', { length: 36 }).references(() => user.id, { onDelete: 'set null' }),
+  expiresAt: timestamp('expires_at').notNull(),
+  acceptedAt: timestamp('accepted_at'),
+  acceptedBy: varchar('accepted_by', { length: 36 }).references(() => user.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').defaultNow(),
+}, (t) => [
+  index('practice_invites_practice_idx').on(t.practiceId),
+  index('practice_invites_invited_by_idx').on(t.invitedBy),
+  index('practice_invites_accepted_by_idx').on(t.acceptedBy),
+]);
+
 // ─── Patient intake sessions ─────────────────────────────────────────────────
 
 export const intakeSessions = pgTable('intake_sessions', {
@@ -100,6 +163,9 @@ export const intakeSessions = pgTable('intake_sessions', {
   userId: varchar('user_id', { length: 36 })
     .notNull()
     .references(() => user.id, { onDelete: 'cascade' }),
+  practiceId: integer('practice_id').references(() => practices.id, { onDelete: 'restrict' }), // null = direct (acuteinsight.ai)
+  sample: boolean('sample').notNull().default(false), // seeded demo record — the only rows the public demo can read
+  eligibility: jsonb('eligibility'), // what the patient answered at the practice gate: { state, age, payer }
   status: varchar('status', { length: 32 }).default('in_progress'), // 'in_progress' | 'complete'
   chiefComplaint: text('chief_complaint'),
   responses: jsonb('responses'), // full Q&A pairs
@@ -114,6 +180,32 @@ export const intakeSessions = pgTable('intake_sessions', {
     .$onUpdate(() => new Date()),
 }, (t) => [
   index('intake_sessions_user_idx').on(t.userId, t.createdAt),
+  index('intake_sessions_practice_idx').on(t.practiceId, t.status, t.createdAt),
+]);
+
+// ─── Usage (billing) ─────────────────────────────────────────────────────────
+// One row per completed practice intake — the billable unit. Reported to a
+// Stripe Billing Meter when the practice has billing set up; rows that could
+// not be reported stay 'pending' and the billing sweep retries them.
+
+export const usageEvents = pgTable('usage_events', {
+  id: serial('id').primaryKey(),
+  practiceId: integer('practice_id')
+    .notNull()
+    .references(() => practices.id, { onDelete: 'restrict' }),
+  intakeSessionId: integer('intake_session_id')
+    .unique() // an intake is billed at most once
+    .references(() => intakeSessions.id, { onDelete: 'set null' }), // the billing record outlives a patient's deletion request
+  billable: boolean('billable').notNull(), // false: demo practice or inside the monthly free allowance
+  unitPriceCents: integer('unit_price_cents').notNull(), // price at the time of the intake
+  periodStart: date('period_start').notNull(), // first day of the calendar month (UTC)
+  reportStatus: varchar('report_status', { length: 16 }).notNull().default('pending'), // pending | reported | skipped | failed
+  reportAttempts: integer('report_attempts').notNull().default(0),
+  reportedAt: timestamp('reported_at'),
+  createdAt: timestamp('created_at').defaultNow(),
+}, (t) => [
+  index('usage_events_practice_period_idx').on(t.practiceId, t.periodStart),
+  index('usage_events_report_idx').on(t.reportStatus, t.createdAt),
 ]);
 
 // ─── Provider early-access requests ──────────────────────────────────────────
@@ -279,6 +371,7 @@ export const auditEvents = pgTable('audit_events', {
   resourceType: varchar('resource_type', { length: 32 }),
   resourceId: varchar('resource_id', { length: 64 }),
   patientUserId: varchar('patient_user_id', { length: 36 }), // whose record this touched
+  practiceId: integer('practice_id'), // tenant whose record this touched (null = direct / platform)
   ip: varchar('ip', { length: 64 }),
   userAgent: varchar('user_agent', { length: 255 }),
   meta: jsonb('meta'),
@@ -287,6 +380,7 @@ export const auditEvents = pgTable('audit_events', {
   index('audit_events_created_idx').on(t.createdAt.desc()),
   index('audit_events_actor_idx').on(t.actorUserId, t.createdAt.desc()),
   index('audit_events_patient_idx').on(t.patientUserId, t.createdAt.desc()),
+  index('audit_events_practice_idx').on(t.practiceId, t.createdAt.desc()),
 ]);
 
 // ─── Provider–patient assignment (minimum necessary) ─────────────────────────

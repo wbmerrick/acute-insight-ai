@@ -20952,7 +20952,7 @@ var require_route = __commonJS({
         sync = 0;
       }
     };
-    Route.prototype.all = function all(handler47) {
+    Route.prototype.all = function all(handler61) {
       const callbacks = flatten2.call(slice.call(arguments), Infinity);
       if (callbacks.length === 0) {
         throw new TypeError("argument handler is required");
@@ -20970,7 +20970,7 @@ var require_route = __commonJS({
       return this;
     };
     methods2.forEach(function(method) {
-      Route.prototype[method] = function(handler47) {
+      Route.prototype[method] = function(handler61) {
         const callbacks = flatten2.call(slice.call(arguments), Infinity);
         if (callbacks.length === 0) {
           throw new TypeError("argument handler is required");
@@ -21173,17 +21173,17 @@ var require_router = __commonJS({
         }
       }
     };
-    Router.prototype.use = function use2(handler47) {
+    Router.prototype.use = function use2(handler61) {
       let offset = 0;
       let path2 = "/";
-      if (typeof handler47 !== "function") {
-        let arg = handler47;
+      if (typeof handler61 !== "function") {
+        let arg = handler61;
         while (Array.isArray(arg) && arg.length !== 0) {
           arg = arg[0];
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path2 = handler47;
+          path2 = handler61;
         }
       }
       const callbacks = flatten2.call(slice.call(arguments, offset), Infinity);
@@ -21673,20 +21673,20 @@ var require_charset = __commonJS({
       var match = simpleCharsetRegExp.exec(str2);
       if (!match) return null;
       var charset = match[1];
-      var q = 1;
+      var q2 = 1;
       if (match[2]) {
         var params = match[2].split(";");
         for (var j = 0; j < params.length; j++) {
           var p = params[j].trim().split("=");
           if (p[0] === "q") {
-            q = parseFloat(p[1]);
+            q2 = parseFloat(p[1]);
             break;
           }
         }
       }
       return {
         charset,
-        q,
+        q: q2,
         i
       };
     }
@@ -21771,20 +21771,20 @@ var require_encoding = __commonJS({
       var match = simpleEncodingRegExp.exec(str2);
       if (!match) return null;
       var encoding = match[1];
-      var q = 1;
+      var q2 = 1;
       if (match[2]) {
         var params = match[2].split(";");
         for (var j = 0; j < params.length; j++) {
           var p = params[j].trim().split("=");
           if (p[0] === "q") {
-            q = parseFloat(p[1]);
+            q2 = parseFloat(p[1]);
             break;
           }
         }
       }
       return {
         encoding,
-        q,
+        q: q2,
         i
       };
     }
@@ -21876,18 +21876,18 @@ var require_language = __commonJS({
       var suffix = match[2];
       var full = prefix;
       if (suffix) full += "-" + suffix;
-      var q = 1;
+      var q2 = 1;
       if (match[3]) {
         var params = match[3].split(";");
         for (var j = 0; j < params.length; j++) {
           var p = params[j].split("=");
-          if (p[0] === "q") q = parseFloat(p[1]);
+          if (p[0] === "q") q2 = parseFloat(p[1]);
         }
       }
       return {
         prefix,
         suffix,
-        q,
+        q: q2,
         i,
         full
       };
@@ -21968,7 +21968,7 @@ var require_mediaType = __commonJS({
       var match = simpleMediaTypeRegExp.exec(str2);
       if (!match) return null;
       var params = /* @__PURE__ */ Object.create(null);
-      var q = 1;
+      var q2 = 1;
       var subtype = match[2];
       var type = match[1];
       if (match[3]) {
@@ -21979,7 +21979,7 @@ var require_mediaType = __commonJS({
           var val = pair[1];
           var value = val && val[0] === '"' && val[val.length - 1] === '"' ? val.slice(1, -1) : val;
           if (key === "q") {
-            q = parseFloat(value);
+            q2 = parseFloat(value);
             break;
           }
           params[key] = value;
@@ -21989,7 +21989,7 @@ var require_mediaType = __commonJS({
         type,
         subtype,
         params,
-        q,
+        q: q2,
         i
       };
     }
@@ -34639,20 +34639,20 @@ function getInflightQueryAbortHandler(abortStrategy = "ignore query", connection
     return;
   }
   if (abortStrategy === "cancel query") {
-    const handler47 = connection.cancelQuery;
-    if (!handler47) {
+    const handler61 = connection.cancelQuery;
+    if (!handler61) {
       beforeThrow();
       throwUnsupportedInflightQueryAbortStrategyError(abortStrategy, connection.killSession ? "kill session" : void 0);
     }
-    return handler47.bind(connection);
+    return handler61.bind(connection);
   }
   if (abortStrategy === "kill session") {
-    const handler47 = connection.killSession;
-    if (!handler47) {
+    const handler61 = connection.killSession;
+    if (!handler61) {
       beforeThrow();
       throwUnsupportedInflightQueryAbortStrategyError(abortStrategy, connection.cancelQuery ? "cancel query" : void 0);
     }
-    return handler47.bind(connection);
+    return handler61.bind(connection);
   }
   beforeThrow();
   throw new Error(`Unexpected \`inflightQueryAbortStrategy\`: "${abortStrategy}"`);
@@ -49369,7 +49369,7 @@ var require_utils5 = __commonJS({
     var nodeCrypto = __require("crypto");
     module.exports = {
       postgresMd5PasswordHash,
-      randomBytes: randomBytes3,
+      randomBytes: randomBytes4,
       deriveKey: deriveKey2,
       sha256: sha2562,
       hashByName,
@@ -49379,7 +49379,7 @@ var require_utils5 = __commonJS({
     var webCrypto = nodeCrypto.webcrypto || globalThis.crypto;
     var subtleCrypto = webCrypto.subtle;
     var textEncoder = new TextEncoder();
-    function randomBytes3(length) {
+    function randomBytes4(length) {
       return webCrypto.getRandomValues(Buffer.alloc(length));
     }
     async function md5(string4) {
@@ -53376,9 +53376,9 @@ var require_client2 = __commonJS({
           self2._connected = false;
           self2._queryable = false;
           for (let i = 0; i < nativeQueries.length; i++) {
-            const q = nativeQueries[i];
-            q.native = self2.native;
-            q.handleError(err);
+            const q2 = nativeQueries[i];
+            q2.native = self2.native;
+            q2.handleError(err);
           }
           self2._errorAllQueries(err);
           self2.emit("error", err);
@@ -53386,23 +53386,23 @@ var require_client2 = __commonJS({
           return;
         }
         for (let i = 0; i < nativeQueries.length; i++) {
-          const q = nativeQueries[i];
+          const q2 = nativeQueries[i];
           const r = results[i];
-          q.native = self2.native;
+          q2.native = self2.native;
           if (r.err) {
-            q.handleError(r.err);
+            q2.handleError(r.err);
           } else {
-            if (q.name) {
-              self2.namedQueries[q.name] = q.text;
+            if (q2.name) {
+              self2.namedQueries[q2.name] = q2.text;
             }
-            q.state = "end";
-            q.emit("end", r.result);
-            if (q.callback) {
-              q.callback(null, r.result);
+            q2.state = "end";
+            q2.emit("end", r.result);
+            if (q2.callback) {
+              q2.callback(null, r.result);
             }
           }
           setImmediate(function() {
-            q.emit("_done");
+            q2.emit("_done");
           });
         }
         self2._pulsePipelinedQueryQueue();
@@ -65064,7 +65064,7 @@ init_error();
 function createEndpoint(pathOrOptions, handlerOrOptions, handlerOrNever) {
   const path2 = typeof pathOrOptions === "string" ? pathOrOptions : void 0;
   const options = typeof handlerOrOptions === "object" ? handlerOrOptions : pathOrOptions;
-  const handler47 = typeof handlerOrOptions === "function" ? handlerOrOptions : handlerOrNever;
+  const handler61 = typeof handlerOrOptions === "function" ? handlerOrOptions : handlerOrNever;
   if ((options.method === "GET" || options.method === "HEAD") && options.body) throw new BetterCallError("Body is not allowed with GET or HEAD methods");
   if (path2 && /\/{2,}/.test(path2)) throw new BetterCallError("Path cannot contain consecutive slashes");
   const internalHandler = async (...inputCtx) => {
@@ -65084,7 +65084,7 @@ function createEndpoint(pathOrOptions, handlerOrOptions, handlerOrNever) {
         code: "VALIDATION_ERROR"
       });
     }
-    const response = await handler47(internalContext).catch(async (e) => {
+    const response = await handler61(internalContext).catch(async (e) => {
       if (isAPIError(e)) {
         const onAPIError = options.onAPIError;
         if (onAPIError) await onAPIError(e);
@@ -65114,20 +65114,20 @@ function createEndpoint(pathOrOptions, handlerOrOptions, handlerOrNever) {
   return internalHandler;
 }
 createEndpoint.create = (opts) => {
-  return (path2, options, handler47) => {
+  return (path2, options, handler61) => {
     return createEndpoint(path2, {
       ...options,
       use: [...options?.use || [], ...opts?.use || []]
-    }, handler47);
+    }, handler61);
   };
 };
 
 // node_modules/better-auth/node_modules/better-call/dist/middleware.mjs
 init_error();
-function createMiddleware(optionsOrHandler, handler47) {
+function createMiddleware(optionsOrHandler, handler61) {
   const internalHandler = async (inputCtx) => {
     const context2 = inputCtx;
-    const _handler = typeof optionsOrHandler === "function" ? optionsOrHandler : handler47;
+    const _handler = typeof optionsOrHandler === "function" ? optionsOrHandler : handler61;
     const internalContext = await createInternalContext(context2, {
       options: typeof optionsOrHandler === "function" ? {} : optionsOrHandler,
       path: "/"
@@ -65155,14 +65155,14 @@ function createMiddleware(optionsOrHandler, handler47) {
   return internalHandler;
 }
 createMiddleware.create = (opts) => {
-  function fn(optionsOrHandler, handler47) {
+  function fn(optionsOrHandler, handler61) {
     if (typeof optionsOrHandler === "function") return createMiddleware({ use: opts?.use }, optionsOrHandler);
-    if (!handler47) throw new Error("Middleware handler is required");
+    if (!handler61) throw new Error("Middleware handler is required");
     return createMiddleware({
       ...optionsOrHandler,
       method: "*",
       use: [...opts?.use || [], ...optionsOrHandler.use || []]
-    }, handler47);
+    }, handler61);
   }
   return fn;
 };
@@ -65602,16 +65602,16 @@ var createRouter$1 = (endpoints, config3) => {
       else query[key] = [query[key], value];
       else query[key] = value;
     });
-    const handler47 = route.data;
+    const handler61 = route.data;
     try {
-      const allowedMediaTypes = handler47.options.metadata?.allowedMediaTypes || config3?.allowedMediaTypes;
+      const allowedMediaTypes = handler61.options.metadata?.allowedMediaTypes || config3?.allowedMediaTypes;
       const context2 = {
         path: path2,
         method: request.method,
         headers: request.headers,
         params: route.params ? JSON.parse(JSON.stringify(route.params)) : {},
         request,
-        body: handler47.options.disableBody ? void 0 : await getBody(handler47.options.cloneRequest ? request.clone() : request, allowedMediaTypes),
+        body: handler61.options.disableBody ? void 0 : await getBody(handler61.options.cloneRequest ? request.clone() : request, allowedMediaTypes),
         query,
         _flag: "router",
         asResponse: true,
@@ -65626,7 +65626,7 @@ var createRouter$1 = (endpoints, config3) => {
         });
         if (res instanceof Response) return res;
       }
-      return await handler47(context2);
+      return await handler61(context2);
     } catch (error3) {
       if (config3?.onError) try {
         const errorResponse = await config3.onError(error3, request);
@@ -65683,11 +65683,11 @@ var use = [optionsMiddleware];
 function createAuthEndpoint(pathOrOptions, handlerOrOptions, handlerOrNever) {
   const path2 = typeof pathOrOptions === "string" ? pathOrOptions : void 0;
   const options = typeof handlerOrOptions === "object" ? handlerOrOptions : pathOrOptions;
-  const handler47 = typeof handlerOrOptions === "function" ? handlerOrOptions : handlerOrNever;
+  const handler61 = typeof handlerOrOptions === "function" ? handlerOrOptions : handlerOrNever;
   const wrapped = async (ctx) => {
     const runtimeCtx = ctx;
     try {
-      return await runWithEndpointContext(ctx, () => handler47(ctx));
+      return await runWithEndpointContext(ctx, () => handler61(ctx));
     } catch (e) {
       attachResponseHeadersToAPIError(runtimeCtx.responseHeaders, e);
       throw e;
@@ -75826,8 +75826,8 @@ var createBetterAuth = (options, initFn) => {
         handlerCtx.trustedOrigins = await getTrustedOrigins(ctx.options, request);
         handlerCtx.trustedProviders = await getTrustedProviders(ctx.options, request);
       }
-      const { handler: handler47 } = router(handlerCtx, options);
-      return runWithAdapter(handlerCtx.adapter, () => handler47(request));
+      const { handler: handler61 } = router(handlerCtx, options);
+      return runWithAdapter(handlerCtx.adapter, () => handler61(request));
     },
     api,
     options,
@@ -84650,8 +84650,12 @@ __export(schema_exports, {
   intakeSessions: () => intakeSessions,
   patientAssignments: () => patientAssignments,
   patientProfiles: () => patientProfiles,
+  practiceInvites: () => practiceInvites,
+  practiceMembers: () => practiceMembers,
+  practices: () => practices,
   session: () => session,
   twoFactor: () => twoFactor2,
+  usageEvents: () => usageEvents,
   user: () => user,
   verification: () => verification,
   visits: () => visits
@@ -84720,9 +84724,69 @@ var twoFactor2 = pgTable("two_factor", {
 }, (t) => [
   index("two_factor_user_idx").on(t.userId)
 ]);
+var practices = pgTable("practices", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug", { length: 48 }).notNull().unique(),
+  // public intake link: /p/:slug
+  name: varchar("name", { length: 160 }).notNull(),
+  status: varchar("status", { length: 16 }).notNull().default("trial"),
+  // trial | active | suspended
+  isDemo: boolean4("is_demo").notNull().default(false),
+  // sales demo practice — never billed
+  config: jsonb("config"),
+  // PracticeConfig (src/server/lib/practice.ts): eligibility, branding, contact
+  // Billing: usage-based, per completed intake.
+  pricePerIntakeCents: integer2("price_per_intake_cents").notNull().default(300),
+  includedIntakesPerMonth: integer2("included_intakes_per_month").notNull().default(0),
+  // free allowance each calendar month
+  billingEmail: varchar("billing_email", { length: 255 }),
+  stripeCustomerId: varchar("stripe_customer_id", { length: 80 }),
+  stripeSubscriptionId: varchar("stripe_subscription_id", { length: 80 }),
+  trialEndsAt: timestamp("trial_ends_at"),
+  createdBy: varchar("created_by", { length: 36 }).references(() => user.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => /* @__PURE__ */ new Date())
+}, (t) => [
+  index("practices_created_by_idx").on(t.createdBy),
+  index("practices_stripe_customer_idx").on(t.stripeCustomerId)
+]);
+var practiceMembers = pgTable("practice_members", {
+  id: serial("id").primaryKey(),
+  practiceId: integer2("practice_id").notNull().references(() => practices.id, { onDelete: "cascade" }),
+  userId: varchar("user_id", { length: 36 }).notNull().references(() => user.id, { onDelete: "cascade" }),
+  role: varchar("role", { length: 16 }).notNull().default("clinician"),
+  // owner | admin | clinician
+  createdAt: timestamp("created_at").defaultNow()
+}, (t) => [
+  unique("practice_members_practice_user_unique").on(t.practiceId, t.userId),
+  index("practice_members_user_idx").on(t.userId)
+]);
+var practiceInvites = pgTable("practice_invites", {
+  id: serial("id").primaryKey(),
+  practiceId: integer2("practice_id").notNull().references(() => practices.id, { onDelete: "cascade" }),
+  email: varchar("email", { length: 255 }).notNull(),
+  role: varchar("role", { length: 16 }).notNull().default("clinician"),
+  tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+  // sha256 of the emailed token; the token itself is never stored
+  invitedBy: varchar("invited_by", { length: 36 }).references(() => user.id, { onDelete: "set null" }),
+  expiresAt: timestamp("expires_at").notNull(),
+  acceptedAt: timestamp("accepted_at"),
+  acceptedBy: varchar("accepted_by", { length: 36 }).references(() => user.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at").defaultNow()
+}, (t) => [
+  index("practice_invites_practice_idx").on(t.practiceId),
+  index("practice_invites_invited_by_idx").on(t.invitedBy),
+  index("practice_invites_accepted_by_idx").on(t.acceptedBy)
+]);
 var intakeSessions = pgTable("intake_sessions", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id", { length: 36 }).notNull().references(() => user.id, { onDelete: "cascade" }),
+  practiceId: integer2("practice_id").references(() => practices.id, { onDelete: "restrict" }),
+  // null = direct (acuteinsight.ai)
+  sample: boolean4("sample").notNull().default(false),
+  // seeded demo record — the only rows the public demo can read
+  eligibility: jsonb("eligibility"),
+  // what the patient answered at the practice gate: { state, age, payer }
   status: varchar("status", { length: 32 }).default("in_progress"),
   // 'in_progress' | 'complete'
   chiefComplaint: text("chief_complaint"),
@@ -84738,7 +84802,28 @@ var intakeSessions = pgTable("intake_sessions", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => /* @__PURE__ */ new Date())
 }, (t) => [
-  index("intake_sessions_user_idx").on(t.userId, t.createdAt)
+  index("intake_sessions_user_idx").on(t.userId, t.createdAt),
+  index("intake_sessions_practice_idx").on(t.practiceId, t.status, t.createdAt)
+]);
+var usageEvents = pgTable("usage_events", {
+  id: serial("id").primaryKey(),
+  practiceId: integer2("practice_id").notNull().references(() => practices.id, { onDelete: "restrict" }),
+  intakeSessionId: integer2("intake_session_id").unique().references(() => intakeSessions.id, { onDelete: "set null" }),
+  // the billing record outlives a patient's deletion request
+  billable: boolean4("billable").notNull(),
+  // false: demo practice or inside the monthly free allowance
+  unitPriceCents: integer2("unit_price_cents").notNull(),
+  // price at the time of the intake
+  periodStart: date3("period_start").notNull(),
+  // first day of the calendar month (UTC)
+  reportStatus: varchar("report_status", { length: 16 }).notNull().default("pending"),
+  // pending | reported | skipped | failed
+  reportAttempts: integer2("report_attempts").notNull().default(0),
+  reportedAt: timestamp("reported_at"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (t) => [
+  index("usage_events_practice_period_idx").on(t.practiceId, t.periodStart),
+  index("usage_events_report_idx").on(t.reportStatus, t.createdAt)
 ]);
 var accessRequests = pgTable("access_requests", {
   id: serial("id").primaryKey(),
@@ -84876,6 +84961,8 @@ var auditEvents = pgTable("audit_events", {
   resourceId: varchar("resource_id", { length: 64 }),
   patientUserId: varchar("patient_user_id", { length: 36 }),
   // whose record this touched
+  practiceId: integer2("practice_id"),
+  // tenant whose record this touched (null = direct / platform)
   ip: varchar("ip", { length: 64 }),
   userAgent: varchar("user_agent", { length: 255 }),
   meta: jsonb("meta"),
@@ -84883,7 +84970,8 @@ var auditEvents = pgTable("audit_events", {
 }, (t) => [
   index("audit_events_created_idx").on(t.createdAt.desc()),
   index("audit_events_actor_idx").on(t.actorUserId, t.createdAt.desc()),
-  index("audit_events_patient_idx").on(t.patientUserId, t.createdAt.desc())
+  index("audit_events_patient_idx").on(t.patientUserId, t.createdAt.desc()),
+  index("audit_events_practice_idx").on(t.practiceId, t.createdAt.desc())
 ]);
 var patientAssignments = pgTable("patient_assignments", {
   id: serial("id").primaryKey(),
@@ -85007,6 +85095,18 @@ function resetPasswordTemplate(rawName, url) {
     "If you didn't ask for this, your password is unchanged and you can ignore this email."
   );
   return { subject: "Reset your password \u2014 Acute Insight", ...t };
+}
+function practiceInviteTemplate(rawInviter, rawPractice, role, url) {
+  const inviter = greetName(rawInviter);
+  const practice = escapeHtml(rawPractice.replace(/[\r\n\t]+/g, " ").trim().slice(0, 120));
+  const roleLabel = role === "owner" ? "an owner" : role === "admin" ? "an admin" : "a clinician";
+  const t = shell(
+    `Join ${practice} on Acute Insight`,
+    `${inviter ? `${inviter} invited you` : "You were invited"} to join <strong>${practice}</strong> as ${roleLabel}. The invite works for 7 days.`,
+    { label: "Accept invite", url },
+    "If you weren't expecting this, you can ignore it \u2014 nothing happens unless you accept."
+  );
+  return { subject: `You're invited to ${rawPractice.replace(/[\r\n\t]+/g, " ").trim().slice(0, 80)} on Acute Insight`, ...t };
 }
 
 // src/lib/auth/auth.ts
@@ -85522,6 +85622,7 @@ function audit(req, input) {
     resourceType: input.resourceType ?? null,
     resourceId: input.resourceId == null ? null : String(input.resourceId).slice(0, 64),
     patientUserId: input.patientUserId ?? null,
+    practiceId: input.practiceId ?? null,
     ip: req ? clientIp(req) : null,
     userAgent: req ? String(req.headers["user-agent"] ?? "").slice(0, 255) : null,
     meta: safeMeta(input.meta)
@@ -85568,6 +85669,140 @@ async function handler6(_req, res) {
   });
 }
 
+// src/server/lib/practice.ts
+import { createHash as createHash3 } from "node:crypto";
+var PAYERS = ["commercial", "medicare", "medicare_advantage", "medicaid", "tricare", "self_pay", "other"];
+var PAYER_LABEL = {
+  commercial: "Commercial / employer insurance",
+  medicare: "Medicare",
+  medicare_advantage: "Medicare Advantage",
+  medicaid: "Medicaid",
+  tricare: "TRICARE",
+  self_pay: "Self-pay / no insurance",
+  other: "Other"
+};
+var DEFAULT_PRACTICE_CONFIG = {
+  minAge: 18,
+  maxAge: null,
+  allowedStates: [],
+  excludedPayers: ["medicare", "medicare_advantage"],
+  welcomeMessage: null,
+  ineligibleMessage: null,
+  brandColor: null,
+  clinicPhone: null
+};
+var HEX = /^#[0-9a-fA-F]{6}$/;
+var PHONE = /^[0-9+().\-\s]{7,24}$/;
+function cleanText(v, max) {
+  if (typeof v !== "string") return null;
+  const t = v.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
+  return t ? t.slice(0, max) : null;
+}
+function cleanAge(v) {
+  const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
+  return typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 120 ? n : null;
+}
+function coercePracticeConfig(raw, base = DEFAULT_PRACTICE_CONFIG) {
+  const r = raw && typeof raw === "object" ? raw : {};
+  const minAge = "minAge" in r ? cleanAge(r.minAge) ?? base.minAge : base.minAge;
+  let maxAge = "maxAge" in r ? r.maxAge === null || r.maxAge === "" ? null : cleanAge(r.maxAge) ?? base.maxAge : base.maxAge;
+  if (maxAge !== null && maxAge < minAge) maxAge = null;
+  const allowedStates = "allowedStates" in r && Array.isArray(r.allowedStates) ? [...new Set(r.allowedStates.filter((s) => typeof s === "string").map((s) => s.toUpperCase()).filter((s) => US_STATES.includes(s)))].sort() : base.allowedStates;
+  const excludedPayers = "excludedPayers" in r && Array.isArray(r.excludedPayers) ? [...new Set(r.excludedPayers.filter((p) => typeof p === "string" && PAYERS.includes(p)))] : base.excludedPayers;
+  const brandColor = "brandColor" in r ? typeof r.brandColor === "string" && HEX.test(r.brandColor) ? r.brandColor.toLowerCase() : null : base.brandColor;
+  const clinicPhone = "clinicPhone" in r ? typeof r.clinicPhone === "string" && PHONE.test(r.clinicPhone.trim()) ? r.clinicPhone.trim() : null : base.clinicPhone;
+  return {
+    minAge,
+    maxAge,
+    allowedStates,
+    excludedPayers,
+    welcomeMessage: "welcomeMessage" in r ? cleanText(r.welcomeMessage, 280) : base.welcomeMessage,
+    ineligibleMessage: "ineligibleMessage" in r ? cleanText(r.ineligibleMessage, 280) : base.ineligibleMessage,
+    brandColor,
+    clinicPhone
+  };
+}
+function ageOn(dob, now2) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const birth = new Date(Date.UTC(y, mo - 1, d));
+  if (birth.getUTCFullYear() !== y || birth.getUTCMonth() !== mo - 1 || birth.getUTCDate() !== d) return null;
+  if (birth.getTime() > now2.getTime()) return null;
+  let age = now2.getUTCFullYear() - y;
+  const beforeBirthday = now2.getUTCMonth() < mo - 1 || now2.getUTCMonth() === mo - 1 && now2.getUTCDate() < d;
+  if (beforeBirthday) age -= 1;
+  return age >= 0 && age <= 130 ? age : null;
+}
+function checkEligibility(config3, input, now2 = /* @__PURE__ */ new Date()) {
+  const dob = typeof input.dateOfBirth === "string" ? input.dateOfBirth.trim() : "";
+  const age = ageOn(dob, now2);
+  const state = typeof input.state === "string" ? input.state.trim().toUpperCase() : "";
+  const payer = typeof input.payer === "string" ? input.payer : "";
+  if (age === null || !US_STATES.includes(state) || !PAYERS.includes(payer)) {
+    return { ok: false, reason: "invalid", message: "Please enter your date of birth, the state you are in right now, and your insurance type." };
+  }
+  const fallback = config3.ineligibleMessage ?? "This clinic can\u2019t take this visit online.";
+  const call = config3.clinicPhone ? ` Please call ${config3.clinicPhone}.` : " Please contact the clinic directly.";
+  if (age < config3.minAge || config3.maxAge !== null && age > config3.maxAge) {
+    return { ok: false, reason: "age", message: `${fallback}${call}` };
+  }
+  if (config3.allowedStates.length > 0 && !config3.allowedStates.includes(state)) {
+    return { ok: false, reason: "state", message: `${fallback} Online visits are only available to patients located in ${config3.allowedStates.join(", ")}.${call}` };
+  }
+  if (config3.excludedPayers.includes(payer)) {
+    return { ok: false, reason: "payer", message: `${fallback}${call}` };
+  }
+  return { ok: true, age, state, payer };
+}
+var RESERVED_SLUGS = /* @__PURE__ */ new Set(["demo", "admin", "api", "new", "join", "login", "signup", "practice", "p", "www", "app", "help", "support"]);
+function slugify2(name) {
+  return name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/g, "");
+}
+function isValidSlug(slug) {
+  return typeof slug === "string" && /^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/.test(slug) && !slug.includes("--") && !RESERVED_SLUGS.has(slug);
+}
+var PRACTICE_ROLES = ["owner", "admin", "clinician"];
+function isPracticeRole(r) {
+  return typeof r === "string" && PRACTICE_ROLES.includes(r);
+}
+function hashInviteToken(token) {
+  return createHash3("sha256").update(token).digest("hex");
+}
+function canManage(role) {
+  return role === "owner" || role === "admin";
+}
+function canGrant(actorRole, targetRole) {
+  if (actorRole === "owner") return true;
+  if (actorRole === "admin") return targetRole !== "owner";
+  return false;
+}
+function visibilityFor(isAdmin, isDirectProvider, memberPracticeIds) {
+  if (isAdmin) return { kind: "platform" };
+  return { kind: "scoped", practiceIds: [...new Set(memberPracticeIds)], direct: isDirectProvider };
+}
+function hasClinicalAccess(v) {
+  return v.kind === "platform" || v.direct || v.practiceIds.length > 0;
+}
+function canSeeIntake(v, intakePracticeId) {
+  if (v.kind === "platform") return true;
+  if (intakePracticeId == null) return v.direct;
+  return v.practiceIds.includes(intakePracticeId);
+}
+function passesDirectScope(row, allowed) {
+  return row.practiceId != null || allowed === null || allowed.has(row.patientId);
+}
+function periodStartOf(d) {
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-01`;
+}
+function isBillable(opts) {
+  if (opts.isDemo) return false;
+  return opts.usedThisPeriod >= Math.max(0, opts.included);
+}
+function estimateCents(billableCount, unitPriceCents) {
+  return Math.max(0, billableCount) * Math.max(0, unitPriceCents);
+}
+
 // src/server/api/patient/intakes/GET.ts
 async function handler7(req, res) {
   try {
@@ -85583,11 +85818,15 @@ async function handler7(req, res) {
       visitPaymentStatus: visits.paymentStatus,
       visitAmountCents: visits.amountCents,
       clinicianName: clinicianProfiles.displayName,
-      clinicianCredential: clinicianProfiles.credential
-    }).from(intakeSessions).leftJoin(visits, eq(visits.intakeSessionId, intakeSessions.id)).leftJoin(clinicianProfiles, eq(clinicianProfiles.userId, visits.clinicianUserId)).where(eq(intakeSessions.userId, session2.userId)).orderBy(desc(intakeSessions.createdAt));
+      clinicianCredential: clinicianProfiles.credential,
+      practiceName: practices.name,
+      practiceConfig: practices.config
+    }).from(intakeSessions).leftJoin(visits, eq(visits.intakeSessionId, intakeSessions.id)).leftJoin(clinicianProfiles, eq(clinicianProfiles.userId, visits.clinicianUserId)).leftJoin(practices, eq(practices.id, intakeSessions.practiceId)).where(eq(intakeSessions.userId, session2.userId)).orderBy(desc(intakeSessions.createdAt));
     res.json(
       rows.map((r) => ({
         ...r.intake,
+        // A clinic's intake: the clinic follows up, not the open marketplace.
+        practice: r.intake.practiceId ? { name: r.practiceName, phone: coercePracticeConfig(r.practiceConfig).clinicPhone } : null,
         visit: r.visitId ? {
           id: r.visitId,
           status: r.visitStatus,
@@ -85904,7 +86143,8 @@ async function handler11(req, res) {
       const hasLedger = mine.some(
         (v) => v.paymentStatus === "captured" || v.paymentStatus === "refunded" || v.payoutStatus === "owed" || v.payoutStatus === "transferred"
       );
-      const mode = configured === "deidentify" || hasLedger ? "deidentify" : "delete";
+      const [{ clinicRecords }] = await tx.select({ clinicRecords: sql2`count(*)::int` }).from(intakeSessions).where(and(eq(intakeSessions.userId, userId), isNotNull(intakeSessions.practiceId)));
+      const mode = configured === "deidentify" || hasLedger || clinicRecords > 0 ? "deidentify" : "delete";
       if (mode === "deidentify") {
         await tx.delete(session).where(eq(session.userId, userId));
         await tx.delete(account).where(eq(account.userId, userId));
@@ -85941,19 +86181,131 @@ async function visiblePatientIds(providerUserId, isAdmin) {
   return /* @__PURE__ */ new Set([...assigned.map((r) => r.id), ...treated.map((r) => r.id)]);
 }
 
+// src/server/lib/tenancy.ts
+async function membershipsOf(userId) {
+  const rows = await db.select({ practiceId: practiceMembers.practiceId, role: practiceMembers.role }).from(practiceMembers).where(eq(practiceMembers.userId, userId));
+  return rows;
+}
+async function intakeVisibility(userId, isAdmin, role) {
+  if (isAdmin) return { kind: "platform" };
+  const m = await membershipsOf(userId);
+  return visibilityFor(false, role === "provider", m.map((r) => r.practiceId));
+}
+function intakeVisibilityWhere(v) {
+  if (v.kind === "platform") return void 0;
+  const parts = [];
+  if (v.direct) parts.push(isNull2(intakeSessions.practiceId));
+  if (v.practiceIds.length > 0) parts.push(inArray(intakeSessions.practiceId, v.practiceIds));
+  if (parts.length === 0) return sql2`false`;
+  return parts.length === 1 ? parts[0] : or(...parts);
+}
+async function requireIntakeViewer(req, res) {
+  const session2 = await requireSession(req, res, "clinical");
+  if (!session2) return null;
+  const [u] = await db.select({ role: user.role, isAdmin: user.isAdmin, mfa: user.twoFactorEnabled }).from(user).where(eq(user.id, session2.userId)).limit(1);
+  if (!u) {
+    res.status(403).json({ error: "Forbidden" });
+    return null;
+  }
+  const visibility = await intakeVisibility(session2.userId, !!u.isAdmin, u.role);
+  if (!hasClinicalAccess(visibility)) {
+    res.status(403).json({ error: "Forbidden" });
+    return null;
+  }
+  if (mfaRequired() && !u.mfa) {
+    res.status(403).json({ error: "Two-step verification is required for clinician access", code: "mfa_required" });
+    return null;
+  }
+  return { userId: session2.userId, isAdmin: !!u.isAdmin, visibility };
+}
+function practiceConfig(p) {
+  return coercePracticeConfig(p.config);
+}
+async function practiceBySlug(slug) {
+  const [p] = await db.select().from(practices).where(eq(practices.slug, slug)).limit(1);
+  return p ?? null;
+}
+async function practiceById(id) {
+  const [p] = await db.select().from(practices).where(eq(practices.id, id)).limit(1);
+  return p ?? null;
+}
+function acceptingIntakes(p) {
+  return p.status !== "suspended";
+}
+async function requirePractice(req, res, need) {
+  const session2 = await requireSession(req, res, "clinical");
+  if (!session2) return null;
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "Invalid practice id" });
+    return null;
+  }
+  const practice = await practiceById(id);
+  if (!practice) {
+    res.status(404).json({ error: "Practice not found" });
+    return null;
+  }
+  let role = null;
+  if (session2.isAdmin) role = "owner";
+  else {
+    const [m] = await db.select({ role: practiceMembers.role }).from(practiceMembers).where(and(eq(practiceMembers.practiceId, id), eq(practiceMembers.userId, session2.userId))).limit(1);
+    role = m?.role ?? null;
+  }
+  if (!role) {
+    res.status(404).json({ error: "Practice not found" });
+    return null;
+  }
+  if (need === "manage" && !canManage(role)) {
+    res.status(403).json({ error: "Only practice owners and admins can do that" });
+    return null;
+  }
+  return { session: session2, practice, role };
+}
+async function recordIntakeUsage(intakeSessionId, practiceId, now2 = /* @__PURE__ */ new Date()) {
+  return db.transaction(async (tx) => {
+    const [p] = await tx.select({ id: practices.id, isDemo: practices.isDemo, price: practices.pricePerIntakeCents, included: practices.includedIntakesPerMonth }).from(practices).where(eq(practices.id, practiceId)).for("update").limit(1);
+    if (!p) return null;
+    const periodStart = periodStartOf(now2);
+    const [{ used }] = await tx.select({ used: sql2`count(*)::int` }).from(usageEvents).where(and(eq(usageEvents.practiceId, practiceId), eq(usageEvents.periodStart, periodStart)));
+    const billable = isBillable({ isDemo: p.isDemo, usedThisPeriod: used, included: p.included });
+    const [row] = await tx.insert(usageEvents).values({
+      practiceId,
+      intakeSessionId,
+      billable,
+      unitPriceCents: p.price,
+      periodStart,
+      reportStatus: billable ? "pending" : "skipped",
+      createdAt: now2
+      // when the intake completed — Stripe's event timestamp and billing period (matters for backfills)
+    }).onConflictDoNothing({ target: usageEvents.intakeSessionId }).returning({ id: usageEvents.id, billable: usageEvents.billable, reportStatus: usageEvents.reportStatus });
+    return row ?? null;
+  });
+}
+async function usageSummary(p, now2 = /* @__PURE__ */ new Date()) {
+  const periodStart = periodStartOf(now2);
+  const [row] = await db.select({
+    intakes: sql2`count(*)::int`,
+    billable: sql2`count(*) filter (where ${usageEvents.billable})::int`,
+    cents: sql2`coalesce(sum(${usageEvents.unitPriceCents}) filter (where ${usageEvents.billable}), 0)::int`
+  }).from(usageEvents).where(and(eq(usageEvents.practiceId, p.id), eq(usageEvents.periodStart, periodStart)));
+  return {
+    periodStart,
+    intakes: row?.intakes ?? 0,
+    billable: row?.billable ?? 0,
+    estimatedCents: row?.cents ?? 0,
+    unitPriceCents: p.pricePerIntakeCents,
+    included: p.includedIntakesPerMonth
+  };
+}
+
 // src/server/api/provider/intakes/GET.ts
 async function handler12(req, res) {
   try {
-    const session2 = await requireSession(req, res, "clinical");
-    if (!session2) return;
-    const dbUser = await db.select().from(user).where(eq(user.id, session2.userId)).limit(1);
-    if (!dbUser[0] || dbUser[0].role !== "provider" && !dbUser[0].isAdmin) {
-      return res.status(403).json({ error: "Forbidden" });
-    }
-    if (mfaRequired() && !dbUser[0].twoFactorEnabled) {
-      return res.status(403).json({ error: "Two-step verification is required for clinician access", code: "mfa_required" });
-    }
-    const allowed = await visiblePatientIds(session2.userId, !!dbUser[0].isAdmin);
+    const viewer = await requireIntakeViewer(req, res);
+    if (!viewer) return;
+    const session2 = { userId: viewer.userId };
+    const visibility = viewer.visibility;
+    const allowed = await visiblePatientIds(viewer.userId, viewer.isAdmin);
     const intakesAll = await db.select({
       id: intakeSessions.id,
       status: intakeSessions.status,
@@ -85966,9 +86318,10 @@ async function handler12(req, res) {
       createdAt: intakeSessions.createdAt,
       patientId: intakeSessions.userId,
       patientName: user.name,
-      patientEmail: user.email
-    }).from(intakeSessions).innerJoin(user, eq(intakeSessions.userId, user.id)).where(eq(intakeSessions.status, "complete")).orderBy(desc(intakeSessions.createdAt));
-    const intakes = allowed ? intakesAll.filter((i) => allowed.has(i.patientId)) : intakesAll;
+      patientEmail: user.email,
+      practiceId: intakeSessions.practiceId
+    }).from(intakeSessions).innerJoin(user, eq(intakeSessions.userId, user.id)).where(and(eq(intakeSessions.status, "complete"), intakeVisibilityWhere(visibility))).orderBy(desc(intakeSessions.createdAt));
+    const intakes = intakesAll.filter((i) => passesDirectScope(i, allowed));
     const patientIds = [...new Set(intakes.map((i) => i.patientId))];
     const profiles = patientIds.length > 0 ? await db.select().from(patientProfiles).where(inArray(patientProfiles.userId, patientIds)) : [];
     const profileMap = new Map(profiles.map((p) => [p.userId, p]));
@@ -85978,7 +86331,7 @@ async function handler12(req, res) {
       createdAt: intake.createdAt ? intake.createdAt.toISOString() : (/* @__PURE__ */ new Date()).toISOString(),
       profile: profileMap.get(intake.patientId) ?? null
     }));
-    audit(req, { action: "provider.intakes.list", actorUserId: session2.userId, actorRole: dbUser[0].isAdmin ? "admin" : "provider", resourceType: "intake", meta: { count: result.length, scope: providerScope() } });
+    audit(req, { action: "provider.intakes.list", actorUserId: session2.userId, actorRole: viewer.isAdmin ? "admin" : "provider", resourceType: "intake", meta: { count: result.length, scope: providerScope(), tenancy: visibility.kind } });
     res.json(result);
   } catch (error3) {
     console.error(
@@ -85996,12 +86349,41 @@ async function handler13(req, res) {
   try {
     const session2 = await requireSession(req, res, "patient");
     if (!session2) return;
+    const body = req.body ?? {};
+    let practiceId = null;
+    let eligibility = null;
+    if (body.practiceSlug !== void 0 && body.practiceSlug !== null && body.practiceSlug !== "") {
+      if (typeof body.practiceSlug !== "string") return res.status(400).json({ error: "Invalid practice" });
+      const practice = await practiceBySlug(body.practiceSlug);
+      if (!practice || !acceptingIntakes(practice)) return res.status(404).json({ error: "This clinic is not taking online intakes right now." });
+      const gate = checkEligibility(practiceConfig(practice), {
+        dateOfBirth: body.eligibility?.dateOfBirth,
+        state: body.eligibility?.state,
+        payer: body.eligibility?.payer
+      });
+      if (!gate.ok) {
+        audit(req, { action: "intake.ineligible", actorUserId: session2.userId, actorRole: "patient", resourceType: "practice", resourceId: practice.id, practiceId: practice.id, meta: { reason: gate.reason } });
+        return res.status(422).json({ error: gate.message, code: "ineligible", reason: gate.reason });
+      }
+      practiceId = practice.id;
+      eligibility = { state: gate.state, age: gate.age, payer: gate.payer };
+      const dob = String(body.eligibility?.dateOfBirth ?? "").trim();
+      const [profile] = await db.select({ id: patientProfiles.id, dob: patientProfiles.dateOfBirth, state: patientProfiles.state }).from(patientProfiles).where(eq(patientProfiles.userId, session2.userId)).limit(1);
+      if (!profile) {
+        await db.insert(patientProfiles).values({ userId: session2.userId, dateOfBirth: dob, state: gate.state }).onConflictDoNothing();
+      } else if (!profile.dob || !profile.state) {
+        await db.update(patientProfiles).set({ dateOfBirth: profile.dob || dob, state: profile.state || gate.state }).where(eq(patientProfiles.id, profile.id));
+      }
+    }
     const [created] = await db.insert(intakeSessions).values({
       userId: session2.userId,
+      practiceId,
+      eligibility,
       status: "in_progress",
       responses: []
     }).returning({ id: intakeSessions.id });
-    res.status(201).json({ id: created.id });
+    if (practiceId) audit(req, { action: "intake.start", actorUserId: session2.userId, actorRole: "patient", resourceType: "intake", resourceId: created.id, patientUserId: session2.userId, practiceId });
+    res.status(201).json({ id: created.id, practiceId });
   } catch (error3) {
     console.error(JSON.stringify({ event: "api.error", route: "intake/start/POST.ts", error: error3 instanceof Error ? error3.message : String(error3) }));
     res.status(500).json({ error: "Failed to start intake" });
@@ -86437,7 +86819,7 @@ function buildTemplateSummary(chiefComplaint, responses) {
     }
   }
   const summary = summaryParts.length > 0 ? `Patient presents with chief complaint: ${chiefComplaint}. ${summaryParts.join(" ")}` : `Patient presents with chief complaint: ${chiefComplaint}.`;
-  const everything = [chiefComplaint, ...responses.map((q) => Array.isArray(q.answer) ? q.answer.join(" ") : q.answer)].join(" ");
+  const everything = [chiefComplaint, ...responses.map((q2) => Array.isArray(q2.answer) ? q2.answer.join(" ") : q2.answer)].join(" ");
   if (mentionsSelfHarm(everything)) {
     flags.push(detectEmergency(everything) ? "Self-harm ideation expressed \u2014 emergency path shown" : "Self-harm mentioned and denied \u2014 screen directly at the visit");
   }
@@ -86657,6 +87039,120 @@ async function notifyClinicianOfEscalation(opts) {
   }
 }
 
+// src/server/lib/billing.ts
+var MAX_REPORT_ATTEMPTS = 8;
+var STRIPE_MAX_EVENT_AGE_MS = 35 * 24 * 36e5;
+function meteredBillingConfigured(env3 = process.env) {
+  return !!env3.STRIPE_SECRET_KEY && !!env3.STRIPE_INTAKE_PRICE_ID;
+}
+function meterEventName(env3 = process.env) {
+  return env3.STRIPE_METER_EVENT_NAME || "acute_insight_intake";
+}
+function meterEventBody(opts, env3 = process.env) {
+  return {
+    event_name: meterEventName(env3),
+    identifier: `usage_${opts.usageId}`,
+    timestamp: Math.floor(opts.createdAt.getTime() / 1e3),
+    payload: { stripe_customer_id: opts.customerId, value: "1" }
+  };
+}
+async function sendMeterEvent(opts) {
+  await stripePost("/billing/meter_events", meterEventBody(opts), `meter-usage-${opts.usageId}`);
+}
+async function reportUsage(usageId) {
+  const [row] = await db.select({
+    id: usageEvents.id,
+    billable: usageEvents.billable,
+    status: usageEvents.reportStatus,
+    attempts: usageEvents.reportAttempts,
+    createdAt: usageEvents.createdAt,
+    customerId: practices.stripeCustomerId
+  }).from(usageEvents).innerJoin(practices, eq(practices.id, usageEvents.practiceId)).where(eq(usageEvents.id, usageId)).limit(1);
+  if (!row) return "failed";
+  if (!row.billable || row.status === "skipped") return "skipped";
+  if (row.status === "reported") return "reported";
+  if (!meteredBillingConfigured() || !row.customerId) return "pending";
+  const createdAt = row.createdAt ?? /* @__PURE__ */ new Date();
+  if (Date.now() - createdAt.getTime() > STRIPE_MAX_EVENT_AGE_MS || row.attempts >= MAX_REPORT_ATTEMPTS) {
+    await db.update(usageEvents).set({ reportStatus: "failed" }).where(eq(usageEvents.id, row.id));
+    return "failed";
+  }
+  try {
+    await sendMeterEvent({ usageId: row.id, customerId: row.customerId, createdAt });
+    await db.update(usageEvents).set({ reportStatus: "reported", reportedAt: /* @__PURE__ */ new Date(), reportAttempts: sql2`${usageEvents.reportAttempts} + 1` }).where(eq(usageEvents.id, row.id));
+    return "reported";
+  } catch (err) {
+    const permanent = err instanceof StripeError && !err.transient;
+    await db.update(usageEvents).set({ reportStatus: permanent ? "failed" : "pending", reportAttempts: sql2`${usageEvents.reportAttempts} + 1` }).where(eq(usageEvents.id, row.id));
+    console.error(JSON.stringify({ event: "billing.report_failed", usageId: row.id, permanent, error: err instanceof Error ? err.message : String(err) }));
+    return permanent ? "failed" : "pending";
+  }
+}
+async function backfillUsage(limit = 200) {
+  const missing = await db.select({ id: intakeSessions.id, practiceId: intakeSessions.practiceId, at: intakeSessions.updatedAt }).from(intakeSessions).leftJoin(usageEvents, eq(usageEvents.intakeSessionId, intakeSessions.id)).where(and(eq(intakeSessions.status, "complete"), isNotNull(intakeSessions.practiceId), eq(intakeSessions.sample, false), isNull2(usageEvents.id))).orderBy(asc(intakeSessions.updatedAt)).limit(limit);
+  let recorded = 0;
+  for (const m of missing) {
+    if (m.practiceId == null) continue;
+    const row = await recordIntakeUsage(m.id, m.practiceId, m.at ?? /* @__PURE__ */ new Date());
+    if (row) recorded += 1;
+  }
+  return recorded;
+}
+async function sweepUsage(limit = 200) {
+  const out = { backfilled: await backfillUsage(limit), checked: 0, reported: 0, pending: 0, failed: 0 };
+  if (!meteredBillingConfigured()) return out;
+  const rows = await db.select({ id: usageEvents.id }).from(usageEvents).innerJoin(practices, eq(practices.id, usageEvents.practiceId)).where(and(inArray(usageEvents.reportStatus, ["pending"]), isNotNull(practices.stripeCustomerId), lt(usageEvents.reportAttempts, MAX_REPORT_ATTEMPTS))).orderBy(asc(usageEvents.createdAt)).limit(limit);
+  for (const r of rows) {
+    out.checked += 1;
+    const s = await reportUsage(r.id);
+    if (s === "reported") out.reported += 1;
+    else if (s === "failed") out.failed += 1;
+    else if (s === "pending") out.pending += 1;
+  }
+  return out;
+}
+async function createBillingCheckout(opts) {
+  const priceId = process.env.STRIPE_INTAKE_PRICE_ID;
+  if (!stripeConfigured() || !priceId) throw new Error("Billing not configured");
+  const meta2 = { kind: "practice_billing", practice_id: String(opts.practiceId) };
+  return stripePost(
+    "/checkout/sessions",
+    {
+      mode: "subscription",
+      ...opts.customerId ? { customer: opts.customerId } : { customer_email: opts.email },
+      line_items: [{ price: priceId }],
+      // usage-based price: no quantity
+      success_url: opts.successUrl,
+      cancel_url: opts.cancelUrl,
+      // Not a number on purpose: the webhook reads a numeric client_reference_id as a visit id.
+      client_reference_id: `practice_${opts.practiceId}`,
+      metadata: meta2,
+      subscription_data: { metadata: meta2, description: `Acute Insight \u2014 ${opts.practiceName.slice(0, 100)}` }
+    },
+    `practice-${opts.practiceId}-billing-${Math.floor(Date.now() / 6e4)}`
+  );
+}
+async function createPortalSession(customerId, returnUrl) {
+  return stripePost("/billing_portal/sessions", { customer: customerId, return_url: returnUrl });
+}
+async function handleBillingWebhook(type, obj) {
+  const meta2 = obj.metadata ?? {};
+  if (meta2.kind !== "practice_billing") return false;
+  const practiceId = Number(meta2.practice_id);
+  if (!Number.isInteger(practiceId)) return true;
+  if (type === "checkout.session.completed") {
+    const customer = typeof obj.customer === "string" ? obj.customer : null;
+    const subscription = typeof obj.subscription === "string" ? obj.subscription : null;
+    if (customer) {
+      await db.update(practices).set({ stripeCustomerId: customer, stripeSubscriptionId: subscription, status: sql2`case when ${practices.status} = 'suspended' then 'suspended' else 'active' end` }).where(eq(practices.id, practiceId));
+      void sweepUsage().catch(() => void 0);
+    }
+  } else if (type === "customer.subscription.deleted") {
+    await db.update(practices).set({ stripeSubscriptionId: null }).where(and(eq(practices.id, practiceId), eq(practices.stripeSubscriptionId, String(obj.id ?? ""))));
+  }
+  return true;
+}
+
 // src/server/api/intake/[id]/complete/POST.ts
 async function handler14(req, res) {
   try {
@@ -86675,9 +87171,14 @@ async function handler14(req, res) {
       }
       if (r.question.length > 2e3 || r.answer.length > 4e3) return res.status(400).json({ error: "Response too long" });
     }
-    const [existing] = await db.select({ id: intakeSessions.id, status: intakeSessions.status }).from(intakeSessions).where(and(eq(intakeSessions.id, intakeId), eq(intakeSessions.userId, session2.userId))).limit(1);
+    const [existing] = await db.select({ id: intakeSessions.id, status: intakeSessions.status, practiceId: intakeSessions.practiceId, sample: intakeSessions.sample }).from(intakeSessions).where(and(eq(intakeSessions.id, intakeId), eq(intakeSessions.userId, session2.userId))).limit(1);
     if (!existing) return res.status(404).json({ error: "Intake session not found" });
     if (existing.status === "complete") return res.status(409).json({ error: "This intake is already complete. Start a new one for anything new." });
+    let practiceId = existing.practiceId;
+    if (practiceId == null && Number.isInteger(checkinId)) {
+      const [orig] = await db.select({ practiceId: intakeSessions.practiceId }).from(checkins).innerJoin(intakeSessions, eq(intakeSessions.id, checkins.intakeSessionId)).where(and(eq(checkins.id, Number(checkinId)), eq(checkins.patientUserId, session2.userId))).limit(1);
+      practiceId = orig?.practiceId ?? null;
+    }
     let brief = buildTemplateClinicalBrief(chiefComplaint, responses);
     if (aiAvailable()) {
       try {
@@ -86698,7 +87199,8 @@ async function handler14(req, res) {
       responses,
       aiSummary: brief.summary,
       aiFlags: brief.flags.length > 0 ? brief.flags : null,
-      aiBrief: brief
+      aiBrief: brief,
+      practiceId
     }).where(
       and(
         eq(intakeSessions.id, intakeId),
@@ -86708,6 +87210,14 @@ async function handler14(req, res) {
       )
     ).returning({ id: intakeSessions.id });
     if (!completed) return res.status(409).json({ error: "This intake is already complete. Start a new one for anything new." });
+    if (practiceId && !existing.sample) {
+      try {
+        const usage = await recordIntakeUsage(intakeId, practiceId);
+        if (usage && usage.reportStatus === "pending") void reportUsage(usage.id);
+      } catch (err) {
+        console.error(JSON.stringify({ event: "intake.complete.usage_failed", error: err instanceof Error ? err.message : String(err) }));
+      }
+    }
     let checkin = null;
     try {
       if (Number.isInteger(checkinId)) {
@@ -86733,7 +87243,7 @@ async function handler14(req, res) {
     } catch (err) {
       console.error(JSON.stringify({ event: "intake.complete.checkin_failed", error: err instanceof Error ? err.message : String(err) }));
     }
-    audit(req, { action: "intake.complete", actorUserId: session2.userId, actorRole: "patient", resourceType: "intake", resourceId: intakeId, patientUserId: session2.userId, meta: { acuity: brief.disposition.level, checkinId: checkinId ?? null, escalated: checkin?.escalated ?? null } });
+    audit(req, { action: "intake.complete", actorUserId: session2.userId, actorRole: "patient", resourceType: "intake", resourceId: intakeId, patientUserId: session2.userId, practiceId: practiceId ?? null, meta: { acuity: brief.disposition.level, checkinId: checkinId ?? null, escalated: checkin?.escalated ?? null } });
     res.json({ ok: true, aiSummary: brief.summary, aiFlags: brief.flags, disposition: brief.disposition, checkin });
   } catch (error3) {
     console.error(
@@ -87176,8 +87686,8 @@ async function handler24(req, res) {
     if (!providerId || !patientId) return res.status(400).json({ error: "providerId and patientId required" });
     const [prov] = await db.select({ role: user.role, isAdmin: user.isAdmin }).from(user).where(eq(user.id, providerId)).limit(1);
     if (!prov || prov.role !== "provider" && !prov.isAdmin) return res.status(400).json({ error: "Target is not a provider" });
-    const [pt] = await db.select({ id: user.id }).from(user).where(eq(user.id, patientId)).limit(1);
-    if (!pt) return res.status(404).json({ error: "Patient not found" });
+    const [pt2] = await db.select({ id: user.id }).from(user).where(eq(user.id, patientId)).limit(1);
+    if (!pt2) return res.status(404).json({ error: "Patient not found" });
     if (remove) {
       await db.delete(patientAssignments).where(and(eq(patientAssignments.providerUserId, providerId), eq(patientAssignments.patientUserId, patientId)));
     } else {
@@ -87369,10 +87879,10 @@ async function handler27(req, res) {
     const iso = (d) => d ? d.toISOString() : null;
     res.json({
       online: !!ctx.profile.online,
-      queue: queue.map((q) => ({
-        ...q,
-        queuedAt: iso(q.queuedAt),
-        flagCount: Array.isArray(q.flags) ? q.flags.length : 0,
+      queue: queue.map((q2) => ({
+        ...q2,
+        queuedAt: iso(q2.queuedAt),
+        flagCount: Array.isArray(q2.flags) ? q2.flags.length : 0,
         flags: void 0
       })),
       active: active.map((a) => ({ ...a, queuedAt: iso(a.queuedAt), acceptedAt: iso(a.acceptedAt) }))
@@ -87394,9 +87904,10 @@ async function handler28(req, res) {
     if (!Number.isInteger(id)) return res.status(400).json({ error: "intakeId required" });
     if (!isUsState(state)) return res.status(400).json({ error: "A valid US state is required" });
     const st = state.toUpperCase();
-    const [intake] = await db.select({ id: intakeSessions.id, status: intakeSessions.status, chiefComplaint: intakeSessions.chiefComplaint, brief: intakeSessions.aiBrief }).from(intakeSessions).where(and(eq(intakeSessions.id, id), eq(intakeSessions.userId, userId))).limit(1);
+    const [intake] = await db.select({ id: intakeSessions.id, status: intakeSessions.status, chiefComplaint: intakeSessions.chiefComplaint, brief: intakeSessions.aiBrief, practiceId: intakeSessions.practiceId }).from(intakeSessions).where(and(eq(intakeSessions.id, id), eq(intakeSessions.userId, userId))).limit(1);
     if (!intake) return res.status(404).json({ error: "Intake not found" });
     if (intake.status !== "complete") return res.status(409).json({ error: "Finish the intake first" });
+    if (intake.practiceId != null) return res.status(409).json({ error: "Your clinic has your intake and will follow up with you directly.", code: "practice_intake" });
     const brief = intake.brief;
     const acuity = brief?.disposition?.level;
     if (!acuity || !DISPATCHABLE.includes(acuity)) {
@@ -87697,7 +88208,7 @@ async function handler36(req, res) {
     const sessions = await db.select({ start: clinicianOnlineLog.wentOnlineAt, end: clinicianOnlineLog.wentOfflineAt }).from(clinicianOnlineLog).where(or(isNull2(clinicianOnlineLog.wentOfflineAt), gte(clinicianOnlineLog.wentOfflineAt, from)));
     const hours = onlineHours(sessions, from, to);
     const onlineCount = (await db.select({ id: clinicianProfiles.id }).from(clinicianProfiles).where(eq(clinicianProfiles.online, true))).length;
-    const briefRows = await db.select({ brief: intakeSessions.aiBrief }).from(intakeSessions).where(and(eq(intakeSessions.status, "complete"), gte(intakeSessions.createdAt, from)));
+    const briefRows = await db.select({ brief: intakeSessions.aiBrief }).from(intakeSessions).where(and(eq(intakeSessions.status, "complete"), gte(intakeSessions.createdAt, from), eq(intakeSessions.sample, false)));
     let briefModel = 0, briefFallback = 0, briefUnmarked = 0;
     for (const r of briefRows) {
       const src = r.brief?.source;
@@ -87994,6 +88505,7 @@ async function handler41(req, res) {
   }
   try {
     const obj = event.data.object;
+    if (await handleBillingWebhook(event.type, obj)) return res.json({ received: true });
     const visitId = Number(obj.metadata?.visit_id ?? obj.client_reference_id);
     if (event.type === "checkout.session.completed" && Number.isInteger(visitId)) {
       const [v] = await db.update(visits).set({ status: "queued", paymentStatus: "authorized", stripePaymentIntent: String(obj.payment_intent ?? ""), queuedAt: /* @__PURE__ */ new Date() }).where(and(eq(visits.id, visitId), eq(visits.status, "pending_payment"))).returning({ id: visits.id, acuity: visits.acuity, patientState: visits.patientState });
@@ -88117,8 +88629,9 @@ async function handler44(req, res) {
 // src/server/api/provider/checkins/GET.ts
 async function handler45(req, res) {
   try {
-    const ctx = await requireClinician(req, res);
+    const ctx = await requireIntakeViewer(req, res);
     if (!ctx) return;
+    const visibility = ctx.visibility;
     const rows = await db.select({
       id: checkins.id,
       intakeSessionId: checkins.intakeSessionId,
@@ -88130,10 +88643,11 @@ async function handler45(req, res) {
       providerName: intakeSessions.providerName,
       patientName: user.name,
       patientEmail: user.email,
-      patientId: user.id
-    }).from(checkins).innerJoin(intakeSessions, eq(intakeSessions.id, checkins.intakeSessionId)).innerJoin(user, eq(user.id, checkins.patientUserId)).where(and(eq(checkins.status, "escalated"), isNull2(checkins.acknowledgedAt))).orderBy(desc(checkins.answeredAt)).limit(50);
+      patientId: user.id,
+      practiceId: intakeSessions.practiceId
+    }).from(checkins).innerJoin(intakeSessions, eq(intakeSessions.id, checkins.intakeSessionId)).innerJoin(user, eq(user.id, checkins.patientUserId)).where(and(eq(checkins.status, "escalated"), isNull2(checkins.acknowledgedAt), intakeVisibilityWhere(visibility))).orderBy(desc(checkins.answeredAt)).limit(50);
     const allowed = await visiblePatientIds(ctx.userId, ctx.isAdmin);
-    const scoped = allowed ? rows.filter((r) => allowed.has(r.patientId)) : rows;
+    const scoped = rows.filter((r) => passesDirectScope(r, allowed));
     res.json(scoped.map((r) => ({ ...r, answeredAt: r.answeredAt ? r.answeredAt.toISOString() : null })));
   } catch (error3) {
     logErr("provider.checkins.error", error3);
@@ -88144,19 +88658,814 @@ async function handler45(req, res) {
 // src/server/api/provider/checkins/[id]/acknowledge/POST.ts
 async function handler46(req, res) {
   try {
-    const ctx = await requireClinician(req, res);
+    const ctx = await requireIntakeViewer(req, res);
     if (!ctx) return;
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) return res.status(400).json({ error: "Invalid check-in id" });
-    const visible = await visiblePatientIds(ctx.userId, ctx.isAdmin);
-    if (visible && visible.size === 0) return res.status(404).json({ error: "Nothing to acknowledge" });
-    const [row] = await db.update(checkins).set({ acknowledgedBy: ctx.userId, acknowledgedAt: /* @__PURE__ */ new Date() }).where(and(eq(checkins.id, id), eq(checkins.status, "escalated"), isNull2(checkins.acknowledgedAt), ...visible ? [inArray(checkins.patientUserId, [...visible])] : [])).returning({ id: checkins.id, patientUserId: checkins.patientUserId });
+    const [target] = await db.select({ patientId: checkins.patientUserId, practiceId: intakeSessions.practiceId }).from(checkins).innerJoin(intakeSessions, eq(intakeSessions.id, checkins.intakeSessionId)).where(eq(checkins.id, id)).limit(1);
+    const allowed = target ? await visiblePatientIds(ctx.userId, ctx.isAdmin) : null;
+    if (!target || !canSeeIntake(ctx.visibility, target.practiceId) || !passesDirectScope(target, allowed)) {
+      return res.status(404).json({ error: "Nothing to acknowledge" });
+    }
+    const [row] = await db.update(checkins).set({ acknowledgedBy: ctx.userId, acknowledgedAt: /* @__PURE__ */ new Date() }).where(and(eq(checkins.id, id), eq(checkins.status, "escalated"), isNull2(checkins.acknowledgedAt))).returning({ id: checkins.id, patientUserId: checkins.patientUserId });
     if (!row) return res.status(404).json({ error: "Nothing to acknowledge" });
-    audit(req, { action: "checkin.acknowledge", actorUserId: ctx.userId, actorRole: ctx.isAdmin ? "admin" : "provider", resourceType: "checkin", resourceId: id, patientUserId: row.patientUserId });
+    audit(req, { action: "checkin.acknowledge", actorUserId: ctx.userId, actorRole: ctx.isAdmin ? "admin" : "provider", resourceType: "checkin", resourceId: id, patientUserId: row.patientUserId, practiceId: target.practiceId ?? null });
     res.json({ ok: true });
   } catch (error3) {
     logErr("provider.checkins.ack.error", error3);
     res.status(500).json({ error: "Failed to acknowledge" });
+  }
+}
+
+// src/server/api/practice/GET.ts
+async function handler47(req, res) {
+  try {
+    const session2 = await requireSession(req, res, "clinical");
+    if (!session2) return;
+    const cols = { id: practices.id, slug: practices.slug, name: practices.name, status: practices.status, isDemo: practices.isDemo };
+    const rows = session2.isAdmin ? (await db.select(cols).from(practices).orderBy(asc(practices.name))).map((p) => ({ ...p, role: "owner", platformAdmin: true })) : (await db.select({ ...cols, role: practiceMembers.role }).from(practiceMembers).innerJoin(practices, eq(practices.id, practiceMembers.practiceId)).where(eq(practiceMembers.userId, session2.userId)).orderBy(asc(practices.name))).map((p) => ({ ...p, platformAdmin: false }));
+    res.json({ practices: rows });
+  } catch (error3) {
+    logErr("practice.list.error", error3);
+    res.status(500).json({ error: "Failed to load practices" });
+  }
+}
+
+// src/server/api/practice/POST.ts
+var MAX_PRACTICES_PER_USER = 3;
+var TRIAL_DAYS = 30;
+function envInt(name, fallback) {
+  const n = Number(process.env[name]);
+  return Number.isInteger(n) && n >= 0 ? n : fallback;
+}
+async function handler48(req, res) {
+  try {
+    const session2 = await requireSession(req, res, "clinical");
+    if (!session2) return;
+    const body = req.body ?? {};
+    const name = typeof body.name === "string" ? body.name.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 160) : "";
+    if (name.length < 2) return res.status(400).json({ error: "Practice name is required" });
+    const [{ owned }] = await db.select({ owned: sql2`count(*)::int` }).from(practiceMembers).where(sql2`${practiceMembers.userId} = ${session2.userId} and ${practiceMembers.role} = 'owner'`);
+    if (!session2.isAdmin && owned >= MAX_PRACTICES_PER_USER) return res.status(409).json({ error: "You already own the maximum number of practices. Contact us to add more." });
+    let slug = typeof body.slug === "string" && body.slug.trim() ? body.slug.trim().toLowerCase() : slugify2(name);
+    if (!isValidSlug(slug)) {
+      if (typeof body.slug === "string" && body.slug.trim()) return res.status(400).json({ error: "Link name must be 3\u201348 letters, numbers or dashes" });
+      slug = `practice-${Date.now().toString(36)}`;
+    }
+    let candidate = slug;
+    for (let i = 2; i < 50; i++) {
+      const [taken] = await db.select({ id: practices.id }).from(practices).where(eq(practices.slug, candidate)).limit(1);
+      if (!taken) break;
+      candidate = `${slug.slice(0, 44)}-${i}`;
+    }
+    slug = candidate;
+    const config3 = coercePracticeConfig({ clinicPhone: body.clinicPhone, allowedStates: body.allowedStates }, DEFAULT_PRACTICE_CONFIG);
+    const billingEmail = typeof body.billingEmail === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.billingEmail.trim()) ? body.billingEmail.trim().slice(0, 255) : session2.email;
+    const created = await db.transaction(async (tx) => {
+      const [p] = await tx.insert(practices).values({
+        slug,
+        name,
+        status: "trial",
+        config: config3,
+        pricePerIntakeCents: envInt("DEFAULT_PRICE_PER_INTAKE_CENTS", 300),
+        includedIntakesPerMonth: envInt("DEFAULT_INCLUDED_INTAKES", 0),
+        billingEmail,
+        trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 864e5),
+        createdBy: session2.userId
+      }).onConflictDoNothing({ target: practices.slug }).returning({ id: practices.id, slug: practices.slug });
+      if (!p) return null;
+      await tx.insert(practiceMembers).values({ practiceId: p.id, userId: session2.userId, role: "owner" });
+      return p;
+    });
+    if (!created) return res.status(409).json({ error: "That link name was just taken \u2014 try again." });
+    audit(req, { action: "practice.create", actorUserId: session2.userId, actorRole: "provider", resourceType: "practice", resourceId: created.id, practiceId: created.id });
+    res.status(201).json(created);
+  } catch (error3) {
+    logErr("practice.create.error", error3);
+    res.status(500).json({ error: "Failed to create practice" });
+  }
+}
+
+// src/server/lib/practice-stats.ts
+function fillDays(rows, days, now2) {
+  const map2 = new Map(rows.map((r) => [r.day, r.count]));
+  const out = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(Date.UTC(now2.getUTCFullYear(), now2.getUTCMonth(), now2.getUTCDate() - i));
+    const key = d.toISOString().slice(0, 10);
+    out.push({ day: key, count: map2.get(key) ?? 0 });
+  }
+  return out;
+}
+async function practiceStats(practiceId, opts = {}) {
+  const windowDays = opts.windowDays ?? 30;
+  const now2 = opts.now ?? /* @__PURE__ */ new Date();
+  const from = new Date(now2.getTime() - windowDays * 864e5);
+  const scope = and(
+    eq(intakeSessions.practiceId, practiceId),
+    gte(intakeSessions.createdAt, from),
+    opts.sampleOnly ? eq(intakeSessions.sample, true) : void 0
+  );
+  const [totals] = await db.select({
+    started: sql2`count(*)::int`,
+    completed: sql2`count(*) filter (where ${intakeSessions.status} = 'complete')::int`,
+    flagged: sql2`count(*) filter (where ${intakeSessions.status} = 'complete' and jsonb_array_length(coalesce(${intakeSessions.aiFlags}, '[]'::jsonb)) > 0)::int`
+  }).from(intakeSessions).where(scope);
+  const acuityRows = await db.select({ level: sql2`${intakeSessions.aiBrief}->'disposition'->>'level'`, n: sql2`count(*)::int` }).from(intakeSessions).where(and(scope, eq(intakeSessions.status, "complete"))).groupBy(sql2`1`);
+  const dailyRows = await db.select({ day: sql2`to_char(date_trunc('day', ${intakeSessions.createdAt}), 'YYYY-MM-DD')`, count: sql2`count(*)::int` }).from(intakeSessions).where(and(scope, eq(intakeSessions.status, "complete"))).groupBy(sql2`1`);
+  const byAcuity = Object.fromEntries(ACUITY_LEVELS.map((a) => [a, 0]));
+  for (const r of acuityRows) if (r.level && ACUITY_LEVELS.includes(r.level)) byAcuity[r.level] = r.n;
+  const started = totals?.started ?? 0;
+  const completed = totals?.completed ?? 0;
+  return {
+    windowDays,
+    started,
+    completed,
+    completionRate: started > 0 ? completed / started : null,
+    byAcuity,
+    flagged: totals?.flagged ?? 0,
+    daily: fillDays(dailyRows, windowDays, now2)
+  };
+}
+
+// src/server/api/practice/[id]/GET.ts
+async function handler49(req, res) {
+  try {
+    const ctx = await requirePractice(req, res, "member");
+    if (!ctx) return;
+    const p = ctx.practice;
+    const [stats, usage] = await Promise.all([practiceStats(p.id), usageSummary(p)]);
+    const manage = canManage(ctx.role);
+    res.json({
+      practice: {
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        status: p.status,
+        isDemo: p.isDemo,
+        config: practiceConfig(p),
+        trialEndsAt: p.trialEndsAt ? p.trialEndsAt.toISOString() : null,
+        createdAt: p.createdAt ? p.createdAt.toISOString() : null,
+        // Billing detail is for the people who pay.
+        billing: manage ? {
+          email: p.billingEmail,
+          pricePerIntakeCents: p.pricePerIntakeCents,
+          includedIntakesPerMonth: p.includedIntakesPerMonth,
+          hasPaymentMethod: !!p.stripeCustomerId,
+          hasSubscription: !!p.stripeSubscriptionId,
+          available: meteredBillingConfigured()
+        } : null
+      },
+      role: ctx.role,
+      platformAdmin: ctx.session.isAdmin,
+      stats,
+      usage: manage ? usage : { periodStart: usage.periodStart, intakes: usage.intakes },
+      options: { states: US_STATES, payers: PAYERS.map((p2) => ({ value: p2, label: PAYER_LABEL[p2] })) }
+    });
+  } catch (error3) {
+    logErr("practice.get.error", error3);
+    res.status(500).json({ error: "Failed to load practice" });
+  }
+}
+
+// src/server/api/practice/[id]/PUT.ts
+var STATUSES = ["trial", "active", "suspended"];
+async function handler50(req, res) {
+  try {
+    const ctx = await requirePractice(req, res, "manage");
+    if (!ctx) return;
+    const body = req.body ?? {};
+    const patch = {};
+    const changed = [];
+    if ("name" in body) {
+      const name = typeof body.name === "string" ? body.name.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 160) : "";
+      if (name.length < 2) return res.status(400).json({ error: "Practice name is required" });
+      patch.name = name;
+      changed.push("name");
+    }
+    if ("billingEmail" in body) {
+      const e = typeof body.billingEmail === "string" ? body.billingEmail.trim() : "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return res.status(400).json({ error: "Enter a valid billing email" });
+      patch.billingEmail = e.slice(0, 255);
+      changed.push("billingEmail");
+    }
+    if ("config" in body) {
+      patch.config = coercePracticeConfig(body.config, practiceConfig(ctx.practice));
+      changed.push("config");
+    }
+    const staffOnly = ["pricePerIntakeCents", "includedIntakesPerMonth", "status"].filter((k) => k in body);
+    if (staffOnly.length > 0) {
+      if (!ctx.session.isAdmin) return res.status(403).json({ error: "Pricing and status are set by Acute Insight" });
+      if ("pricePerIntakeCents" in body) {
+        const n = Number(body.pricePerIntakeCents);
+        if (!Number.isInteger(n) || n < 0 || n > 1e5) return res.status(400).json({ error: "Invalid price" });
+        patch.pricePerIntakeCents = n;
+      }
+      if ("includedIntakesPerMonth" in body) {
+        const n = Number(body.includedIntakesPerMonth);
+        if (!Number.isInteger(n) || n < 0 || n > 1e6) return res.status(400).json({ error: "Invalid allowance" });
+        patch.includedIntakesPerMonth = n;
+      }
+      if ("status" in body) {
+        if (!STATUSES.includes(body.status)) return res.status(400).json({ error: "Invalid status" });
+        patch.status = body.status;
+      }
+      changed.push(...staffOnly);
+    }
+    if (changed.length === 0) return res.status(400).json({ error: "Nothing to update" });
+    await db.update(practices).set(patch).where(eq(practices.id, ctx.practice.id));
+    audit(req, {
+      action: "practice.update",
+      actorUserId: ctx.session.userId,
+      actorRole: ctx.session.isAdmin ? "admin" : "provider",
+      resourceType: "practice",
+      resourceId: ctx.practice.id,
+      practiceId: ctx.practice.id,
+      meta: { fields: changed.join(",").slice(0, 64) }
+    });
+    res.json({ ok: true });
+  } catch (error3) {
+    logErr("practice.update.error", error3);
+    res.status(500).json({ error: "Failed to update practice" });
+  }
+}
+
+// src/server/api/practice/[id]/team/GET.ts
+async function handler51(req, res) {
+  try {
+    const ctx = await requirePractice(req, res, "member");
+    if (!ctx) return;
+    const members2 = await db.select({ userId: user.id, name: user.name, email: user.email, role: practiceMembers.role, mfa: user.twoFactorEnabled, joinedAt: practiceMembers.createdAt }).from(practiceMembers).innerJoin(user, eq(user.id, practiceMembers.userId)).where(eq(practiceMembers.practiceId, ctx.practice.id)).orderBy(asc(practiceMembers.createdAt));
+    const invites = canManage(ctx.role) ? await db.select({ id: practiceInvites.id, email: practiceInvites.email, role: practiceInvites.role, expiresAt: practiceInvites.expiresAt, createdAt: practiceInvites.createdAt }).from(practiceInvites).where(and(eq(practiceInvites.practiceId, ctx.practice.id), isNull2(practiceInvites.acceptedAt), gt(practiceInvites.expiresAt, /* @__PURE__ */ new Date()))).orderBy(desc(practiceInvites.createdAt)) : [];
+    res.json({
+      members: members2.map((m) => ({ ...m, mfa: !!m.mfa, joinedAt: m.joinedAt ? m.joinedAt.toISOString() : null, you: m.userId === ctx.session.userId })),
+      invites: invites.map((i) => ({ ...i, expiresAt: i.expiresAt.toISOString(), createdAt: i.createdAt ? i.createdAt.toISOString() : null })),
+      role: ctx.role
+    });
+  } catch (error3) {
+    logErr("practice.team.error", error3);
+    res.status(500).json({ error: "Failed to load team" });
+  }
+}
+
+// src/server/api/practice/[id]/invites/POST.ts
+import { randomBytes as randomBytes3 } from "node:crypto";
+var INVITE_DAYS = 7;
+async function handler52(req, res) {
+  try {
+    const ctx = await requirePractice(req, res, "manage");
+    if (!ctx) return;
+    if (!await requireRecentAuth(req, res)) return;
+    const { email: email3, role } = req.body ?? {};
+    const addr = typeof email3 === "string" ? email3.trim().toLowerCase() : "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr) || addr.length > 255) return res.status(400).json({ error: "Enter a valid email" });
+    if (!isPracticeRole(role)) return res.status(400).json({ error: "Choose a role" });
+    if (!canGrant(ctx.role, role)) return res.status(403).json({ error: "Only an owner can add another owner" });
+    const token = randomBytes3(32).toString("base64url");
+    const [invite] = await db.insert(practiceInvites).values({
+      practiceId: ctx.practice.id,
+      email: addr,
+      role,
+      tokenHash: hashInviteToken(token),
+      invitedBy: ctx.session.userId,
+      expiresAt: new Date(Date.now() + INVITE_DAYS * 864e5)
+    }).returning({ id: practiceInvites.id });
+    const url = `${publicBaseUrl(req)}/practice/join?token=${encodeURIComponent(token)}`;
+    let emailed = false;
+    if (emailAvailable()) {
+      const t = practiceInviteTemplate(ctx.session.name, ctx.practice.name, role, url);
+      emailed = await sendEmail(addr, t.subject, t.html, t.text);
+    }
+    audit(req, {
+      action: "practice.invite.create",
+      actorUserId: ctx.session.userId,
+      actorRole: ctx.session.isAdmin ? "admin" : "provider",
+      resourceType: "practice_invite",
+      resourceId: invite.id,
+      practiceId: ctx.practice.id,
+      meta: { role, emailed }
+    });
+    res.status(201).json({ id: invite.id, url, emailed });
+  } catch (error3) {
+    logErr("practice.invite.error", error3);
+    res.status(500).json({ error: "Failed to create invite" });
+  }
+}
+
+// src/server/api/practice/[id]/members/[userId]/remove/POST.ts
+async function handler53(req, res) {
+  try {
+    const ctx = await requirePractice(req, res, "manage");
+    if (!ctx) return;
+    if (!await requireRecentAuth(req, res)) return;
+    const target = String(req.params.userId ?? "");
+    if (target.startsWith("invite-")) {
+      const inviteId = Number(target.slice("invite-".length));
+      if (!Number.isInteger(inviteId)) return res.status(400).json({ error: "Invalid invite" });
+      const [gone] = await db.update(practiceInvites).set({ expiresAt: /* @__PURE__ */ new Date() }).where(and(eq(practiceInvites.id, inviteId), eq(practiceInvites.practiceId, ctx.practice.id))).returning({ id: practiceInvites.id });
+      if (!gone) return res.status(404).json({ error: "Invite not found" });
+      audit(req, { action: "practice.invite.revoke", actorUserId: ctx.session.userId, actorRole: "provider", resourceType: "practice_invite", resourceId: inviteId, practiceId: ctx.practice.id });
+      return res.json({ ok: true });
+    }
+    const removed = await db.transaction(async (tx) => {
+      const rows = await tx.select({ userId: practiceMembers.userId, role: practiceMembers.role }).from(practiceMembers).where(eq(practiceMembers.practiceId, ctx.practice.id)).for("update");
+      const t = rows.find((r) => r.userId === target);
+      if (!t) return { status: 404, error: "Member not found" };
+      if (t.role === "owner" && ctx.role !== "owner") return { status: 403, error: "Only an owner can remove an owner" };
+      if (t.role === "owner" && rows.filter((r) => r.role === "owner").length <= 1) return { status: 409, error: "A practice needs at least one owner" };
+      await tx.delete(practiceMembers).where(and(eq(practiceMembers.practiceId, ctx.practice.id), eq(practiceMembers.userId, target)));
+      return { status: 200, role: t.role };
+    });
+    if (removed.status !== 200) return res.status(removed.status).json({ error: removed.error });
+    audit(req, { action: "practice.member.remove", actorUserId: ctx.session.userId, actorRole: ctx.session.isAdmin ? "admin" : "provider", resourceType: "user", resourceId: target, practiceId: ctx.practice.id, meta: { role: removed.role } });
+    res.json({ ok: true });
+  } catch (error3) {
+    logErr("practice.member.remove.error", error3);
+    res.status(500).json({ error: "Failed to remove member" });
+  }
+}
+
+// src/server/api/practice/[id]/billing/checkout/POST.ts
+async function handler54(req, res) {
+  try {
+    const ctx = await requirePractice(req, res, "manage");
+    if (!ctx) return;
+    if (ctx.practice.isDemo) return res.status(409).json({ error: "The demo practice is never billed." });
+    if (!meteredBillingConfigured()) return res.status(503).json({ error: "Billing is not switched on yet. We will reach out before your first invoice." });
+    if (ctx.practice.stripeSubscriptionId) return res.status(409).json({ error: "Billing is already set up. Use \u201CManage billing\u201D to change your card." });
+    const base = publicBaseUrl(req);
+    const session2 = await createBillingCheckout({
+      practiceId: ctx.practice.id,
+      practiceName: ctx.practice.name,
+      customerId: ctx.practice.stripeCustomerId,
+      email: ctx.practice.billingEmail ?? ctx.session.email,
+      successUrl: `${base}/practice?billing=done`,
+      cancelUrl: `${base}/practice?billing=cancelled`
+    });
+    audit(req, { action: "practice.billing.checkout", actorUserId: ctx.session.userId, actorRole: "provider", resourceType: "practice", resourceId: ctx.practice.id, practiceId: ctx.practice.id });
+    res.json({ url: session2.url });
+  } catch (error3) {
+    logErr("practice.billing.checkout.error", error3);
+    res.status(502).json({ error: "Could not open billing setup. Try again in a minute." });
+  }
+}
+
+// src/server/api/practice/[id]/billing/portal/POST.ts
+async function handler55(req, res) {
+  try {
+    const ctx = await requirePractice(req, res, "manage");
+    if (!ctx) return;
+    if (!stripeConfigured() || !ctx.practice.stripeCustomerId) return res.status(409).json({ error: "Set up billing first." });
+    const portal = await createPortalSession(ctx.practice.stripeCustomerId, `${publicBaseUrl(req)}/practice`);
+    res.json({ url: portal.url });
+  } catch (error3) {
+    logErr("practice.billing.portal.error", error3);
+    res.status(502).json({ error: "Could not open billing. Try again in a minute." });
+  }
+}
+
+// src/server/api/practice/invites/accept/POST.ts
+async function handler56(req, res) {
+  try {
+    const session2 = await requireSession(req, res, "clinical");
+    if (!session2) return;
+    const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+    if (!token || token.length > 200) return res.status(400).json({ error: "Invalid invite link" });
+    const result = await db.transaction(async (tx) => {
+      const [inv] = await tx.select({ id: practiceInvites.id, practiceId: practiceInvites.practiceId, email: practiceInvites.email, role: practiceInvites.role }).from(practiceInvites).where(and(eq(practiceInvites.tokenHash, hashInviteToken(token)), isNull2(practiceInvites.acceptedAt), gt(practiceInvites.expiresAt, /* @__PURE__ */ new Date()))).for("update").limit(1);
+      if (!inv) return { status: 404, error: "This invite has expired or was already used. Ask the practice to send a new one." };
+      if (inv.email.toLowerCase() !== session2.email.toLowerCase()) {
+        return { status: 403, error: `This invite was sent to a different email address. Sign in with that address to accept it.` };
+      }
+      const [existing] = await tx.select({ role: practiceMembers.role }).from(practiceMembers).where(and(eq(practiceMembers.practiceId, inv.practiceId), eq(practiceMembers.userId, session2.userId))).limit(1);
+      if (!existing) await tx.insert(practiceMembers).values({ practiceId: inv.practiceId, userId: session2.userId, role: inv.role });
+      await tx.update(practiceInvites).set({ acceptedAt: /* @__PURE__ */ new Date(), acceptedBy: session2.userId }).where(eq(practiceInvites.id, inv.id));
+      const [p] = await tx.select({ id: practices.id, name: practices.name }).from(practices).where(eq(practices.id, inv.practiceId)).limit(1);
+      return { status: 200, practice: p, role: existing?.role ?? inv.role, inviteId: inv.id };
+    });
+    if (result.status !== 200) return res.status(result.status).json({ error: result.error });
+    audit(req, { action: "practice.invite.accept", actorUserId: session2.userId, actorRole: "provider", resourceType: "practice_invite", resourceId: result.inviteId, practiceId: result.practice?.id ?? null, meta: { role: result.role } });
+    res.json({ ok: true, practice: result.practice, role: result.role });
+  } catch (error3) {
+    logErr("practice.invite.accept.error", error3);
+    res.status(500).json({ error: "Failed to accept invite" });
+  }
+}
+
+// src/server/api/practice/billing/sweep/GET.ts
+async function handler57(req, res) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: "Unauthorized" });
+  try {
+    const out = await sweepUsage();
+    console.log(JSON.stringify({ event: "billing.sweep", ...out }));
+    res.json(out);
+  } catch (error3) {
+    logErr("billing.sweep.error", error3);
+    res.status(500).json({ error: "Sweep failed" });
+  }
+}
+
+// src/server/api/public/practice/[slug]/GET.ts
+async function handler58(req, res) {
+  try {
+    const slug = String(req.params.slug ?? "").toLowerCase();
+    if (!isValidSlug(slug)) return res.status(404).json({ error: "Clinic not found" });
+    const p = await practiceBySlug(slug);
+    if (!p || !acceptingIntakes(p)) return res.status(404).json({ error: "This clinic is not taking online intakes right now." });
+    const c = practiceConfig(p);
+    res.json({
+      slug: p.slug,
+      name: p.name,
+      isDemo: p.isDemo,
+      welcomeMessage: c.welcomeMessage,
+      brandColor: c.brandColor,
+      clinicPhone: c.clinicPhone,
+      gate: { minAge: c.minAge, maxAge: c.maxAge, allowedStates: c.allowedStates, excludedPayers: c.excludedPayers },
+      options: { states: US_STATES, payers: PAYERS.map((v) => ({ value: v, label: PAYER_LABEL[v] })) }
+    });
+  } catch (error3) {
+    logErr("public.practice.error", error3);
+    res.status(500).json({ error: "Failed to load clinic" });
+  }
+}
+
+// src/server/api/public/practice/[slug]/eligibility/POST.ts
+async function handler59(req, res) {
+  try {
+    const slug = String(req.params.slug ?? "").toLowerCase();
+    if (!isValidSlug(slug)) return res.status(404).json({ error: "Clinic not found" });
+    const p = await practiceBySlug(slug);
+    if (!p || !acceptingIntakes(p)) return res.status(404).json({ error: "This clinic is not taking online intakes right now." });
+    const body = req.body ?? {};
+    const r = checkEligibility(practiceConfig(p), { dateOfBirth: body.dateOfBirth, state: body.state, payer: body.payer });
+    if (r.ok) return res.json({ ok: true });
+    res.status(r.reason === "invalid" ? 400 : 422).json({ ok: false, reason: r.reason, error: r.message });
+  } catch (error3) {
+    logErr("public.practice.eligibility.error", error3);
+    res.status(500).json({ error: "Could not check eligibility" });
+  }
+}
+
+// src/server/lib/demo.ts
+var DEMO_PRACTICE_SLUG = "demo-clinic";
+var DEMO_CONFIG = {
+  ...DEFAULT_PRACTICE_CONFIG,
+  allowedStates: ["KY", "TN"],
+  welcomeMessage: "Tell Ace what\u2019s going on. Dr. Ellis\u2019s team reviews every intake before your visit.",
+  brandColor: "#0e7c66",
+  clinicPhone: "(555) 010-0199"
+};
+function rebaseDemoTimes(dates, now2) {
+  if (dates.length === 0) return [];
+  const newest = Math.max(...dates.map((d) => d.getTime()));
+  const offset = now2.getTime() - 20 * 6e4 - newest;
+  return dates.map((d) => new Date(d.getTime() + offset));
+}
+var pt = (n) => `demo-patient-${String(n).padStart(4, "0")}`;
+var DEMO_PATIENTS = [
+  { id: pt(1), name: "Jordan Avery", dateOfBirth: "1996-04-12", gender: "female", conditions: [], medications: ["Multivitamin"], allergies: [] },
+  { id: pt(2), name: "Marcus Delgado", dateOfBirth: "1967-09-03", gender: "male", conditions: ["Hypertension", "Hyperlipidemia"], medications: ["Lisinopril 20 mg daily", "Atorvastatin 40 mg nightly"], allergies: [] },
+  { id: pt(3), name: "Priya Natarajan", dateOfBirth: "1991-01-27", gender: "female", conditions: [], medications: ["Oral contraceptive"], allergies: ["Sulfa"] },
+  { id: pt(4), name: "Earl Whitaker", dateOfBirth: "1963-06-18", gender: "male", conditions: ["Hypertension", "Type 2 diabetes"], medications: ["Amlodipine 10 mg daily", "Metformin 1000 mg twice daily"], allergies: ["Penicillin"] },
+  { id: pt(5), name: "Tasha Greene", dateOfBirth: "1984-11-02", gender: "female", conditions: [], medications: [], allergies: [] },
+  { id: pt(6), name: "Ben Okafor", dateOfBirth: "2001-03-15", gender: "male", conditions: ["Mild intermittent asthma"], medications: ["Albuterol inhaler as needed"], allergies: [] },
+  { id: pt(7), name: "Linda Marsh", dateOfBirth: "1972-08-21", gender: "female", conditions: ["Hypothyroidism"], medications: ["Levothyroxine 75 mcg daily"], allergies: [] },
+  { id: pt(8), name: "Carlos Ruiz", dateOfBirth: "1978-12-09", gender: "male", conditions: ["Type 2 diabetes"], medications: ["Metformin 500 mg twice daily"], allergies: [] },
+  { id: pt(9), name: "Hannah Cole", dateOfBirth: "1993-05-30", gender: "female", conditions: ["Migraine without aura"], medications: ["Sumatriptan 50 mg as needed"], allergies: [] },
+  { id: pt(10), name: "Derek Simmons", dateOfBirth: "1988-02-14", gender: "male", conditions: [], medications: [], allergies: [] }
+];
+var q = (questionId, question, answer) => ({ questionId, question, answer });
+var DEMO_INTAKES = [
+  {
+    patientId: pt(4),
+    hoursAgo: 0.5,
+    chiefComplaint: "Chest pressure when walking up stairs, started 2 days ago",
+    responses: [
+      q("onset", "When did this start?", "Two days ago. It comes on when I climb the stairs or walk to the mailbox and goes away after I rest a few minutes."),
+      q("character", "What does it feel like?", "Like pressure, a weight on my chest. Sometimes it goes into my left arm."),
+      q("assoc", "Anything else with it?", "A little short of breath and sweaty when it happens."),
+      q("rest", "Any at rest right now?", "Not right now.")
+    ],
+    brief: {
+      summary: "63M with HTN and T2DM reporting 2 days of exertional substernal pressure radiating to the left arm with dyspnea and diaphoresis, relieved by rest. New-onset exertional angina pattern.",
+      flags: ["Possible acute coronary syndrome \u2014 new exertional chest pressure with radiation and diaphoresis", "Multiple cardiac risk factors (age, HTN, DM)"],
+      disposition: { level: "emergency", label: "Call 911 or go to the ER now", timeframe: "now", rationale: "Chest pressure that comes with activity and spreads to your arm can be your heart not getting enough blood. This needs to be checked in an emergency room today.", safetyNet: "Call 911 now \u2014 do not drive yourself \u2014 if the pressure comes back, lasts more than a few minutes, or happens at rest." },
+      note: {
+        plan: ["Directed to ED via EMS; do not drive", "Aspirin 325 mg chewed if no allergy/contraindication (patient advised per protocol)", "Clinic to call ED with history; track for follow-up within 72 h of discharge"],
+        assessment: "New-onset exertional angina with high-risk features \u2014 rule out ACS (unstable angina / NSTEMI).",
+        objective: ["ECG within 10 minutes of arrival", "Serial high-sensitivity troponin", "Vitals incl. BP both arms"],
+        hpi: "63-year-old man with hypertension and type 2 diabetes reports 2 days of substernal pressure with exertion (one flight of stairs, short walks) radiating to the left arm, with dyspnea and diaphoresis, resolving within minutes of rest. Currently pain-free. PCN allergy. Meds: amlodipine, metformin."
+      },
+      differential: [
+        { condition: "Unstable angina / NSTEMI", likelihood: "higher", rationale: "New exertional pressure with radiation, diaphoresis, multiple risk factors." },
+        { condition: "Stable angina (new diagnosis)", likelihood: "possible", rationale: "Predictable exertional pattern relieved by rest \u2014 still requires same-day ED evaluation as new onset." },
+        { condition: "Aortic stenosis", likelihood: "consider", rationale: "Exertional chest pain in older adult; check for murmur." }
+      ],
+      workup: [
+        { item: "12-lead ECG", rationale: "Ischemic changes" },
+        { item: "High-sensitivity troponin \xD72", rationale: "Myocardial injury" },
+        { item: "BMP, CBC, A1c, lipid panel", rationale: "Risk stratification and renal function before contrast" }
+      ],
+      source: "model"
+    }
+  },
+  {
+    patientId: pt(1),
+    hoursAgo: 2,
+    chiefComplaint: "Sore throat, fever, and it hurts to swallow \u2014 3 days",
+    responses: [
+      q("onset", "How long?", "Three days, getting worse."),
+      q("fever", "Fever?", "101.4 this morning."),
+      q("cough", "Cough or runny nose?", "No cough, no runny nose."),
+      q("neck", "Neck glands or white spots?", "Neck is tender and swollen, I saw white spots on my tonsils."),
+      q("airway", "Trouble breathing or swallowing saliva?", "No, just painful.")
+    ],
+    brief: {
+      summary: "30F with 3 days of odynophagia, fever to 101.4\xB0F, tonsillar exudate and tender anterior cervical nodes, no cough. Centor 4.",
+      flags: ["Centor 4 \u2014 test for Group A strep"],
+      disposition: { level: "urgent", label: "Same-day visit \u2014 telehealth or urgent care", timeframe: "today", rationale: "Your symptoms fit a throat infection that often needs a quick strep test and may need antibiotics.", safetyNet: "Go to the ER now if you can\u2019t swallow your own saliva, start drooling, your voice becomes muffled, or you have trouble breathing." },
+      note: {
+        plan: ["Rapid strep (RADT) today; culture if negative and suspicion high", "If positive: amoxicillin 500 mg BID \xD7 10 days (no PCN allergy)", "Analgesics/antipyretics, fluids; return precautions for airway symptoms"],
+        assessment: "Acute exudative pharyngitis, Centor 4 \u2014 likely GAS; consider mononucleosis if strep-negative.",
+        objective: ["Temperature", "Oropharynx \u2014 exudate, uvular deviation", "Anterior cervical lymphadenopathy", "No stridor / trismus / drooling"],
+        hpi: "30-year-old woman with 3 days of progressive sore throat, odynophagia, and fever to 101.4\xB0F. Reports tonsillar white patches and tender, swollen anterior neck. Denies cough, rhinorrhea, dyspnea, or inability to handle secretions. NKDA. Meds: multivitamin."
+      },
+      differential: [
+        { condition: "Group A streptococcal pharyngitis", likelihood: "higher", rationale: "Centor 4: fever, exudate, tender anterior nodes, no cough." },
+        { condition: "Infectious mononucleosis", likelihood: "possible", rationale: "Exudative pharyngitis in young adult." },
+        { condition: "Peritonsillar abscess", likelihood: "consider", rationale: "Excluded if no trismus, uvular deviation or muffled voice." }
+      ],
+      workup: [{ item: "Rapid strep antigen \xB1 throat culture", rationale: "Confirm GAS before antibiotics" }],
+      source: "model"
+    }
+  },
+  {
+    patientId: pt(3),
+    hoursAgo: 4,
+    chiefComplaint: "Burning when I pee and going constantly since yesterday",
+    responses: [
+      q("symptoms", "What are you noticing?", "Burning, urgency, going every 30 minutes. Some lower belly pressure."),
+      q("red", "Fever, back/side pain, or vomiting?", "No fever, no back pain, no vomiting."),
+      q("preg", "Any chance of pregnancy?", "No \u2014 on the pill and had my period last week."),
+      q("discharge", "Vaginal discharge or itching?", "No.")
+    ],
+    brief: {
+      summary: "35F with 1 day of dysuria, frequency, urgency and suprapubic pressure; no fever, flank pain, vaginal symptoms; not pregnant. Sulfa allergy.",
+      flags: ["Sulfa allergy \u2014 avoid TMP-SMX"],
+      disposition: { level: "telehealth", label: "Telehealth visit within 24 hours", timeframe: "within 24 hours", rationale: "This sounds like a simple bladder infection, which can usually be treated after a video visit.", safetyNet: "Get seen today if you develop fever, back or side pain, vomiting, or blood in your urine." },
+      note: {
+        plan: ["Nitrofurantoin monohydrate/macrocrystals 100 mg BID \xD7 5 days (sulfa allergy \u2014 no TMP-SMX)", "Phenazopyridine 200 mg TID \xD7 2 days PRN", "UA/culture if recurrence or failure at 48\u201372 h"],
+        assessment: "Acute uncomplicated cystitis in a non-pregnant woman.",
+        objective: ["Self-reported vitals; afebrile", "Optional: home dipstick"],
+        hpi: "35-year-old woman with 1 day of dysuria, urinary frequency (q30 min), urgency, and suprapubic pressure. Denies fever, flank pain, nausea/vomiting, hematuria, vaginal discharge or pruritus. LMP last week, on OCPs. Allergy: sulfa."
+      },
+      differential: [
+        { condition: "Acute uncomplicated cystitis", likelihood: "higher", rationale: "Classic triad without systemic or vaginal symptoms." },
+        { condition: "Urethritis (STI)", likelihood: "consider", rationale: "If symptoms persist or exposure risk." }
+      ],
+      workup: [{ item: "None required for uncomplicated cystitis", rationale: "Culture only if recurrent or treatment failure" }],
+      source: "model"
+    }
+  },
+  {
+    patientId: pt(6),
+    hoursAgo: 7,
+    chiefComplaint: "Rolled my ankle playing basketball, swollen",
+    responses: [
+      q("when", "When did it happen?", "Last night. Rolled it inward going for a rebound."),
+      q("walk", "Could you walk right after?", "I limped off but could take a few steps. Hurts to put full weight on it this morning."),
+      q("where", "Where is the pain?", "Outside of the ankle, swollen and bruised. Pressing on the bone on the outside back edge really hurts.")
+    ],
+    brief: {
+      summary: "25M with inversion ankle injury last night; lateral swelling and ecchymosis; posterior lateral malleolar bone tenderness \u2014 Ottawa positive.",
+      flags: ["Ottawa ankle rule positive \u2014 imaging indicated"],
+      disposition: { level: "urgent", label: "Be seen today", timeframe: "today", rationale: "Pain right on the ankle bone after a twist means you need an X-ray to rule out a fracture.", safetyNet: "Go to the ER if your foot becomes numb, cold, or pale, or the pain becomes severe." },
+      note: {
+        plan: ["Ankle X-ray (AP, lateral, mortise)", "If no fracture: RICE, NSAID, lace-up brace, early weight bearing as tolerated", "If fracture: splint, non-weight-bearing, ortho referral"],
+        assessment: "Acute lateral ankle inversion injury, Ottawa-positive \u2014 r/o lateral malleolar fracture vs. ATFL sprain.",
+        objective: ["Bony tenderness posterior edge lateral malleolus", "Ability to bear weight 4 steps", "Neurovascular status"],
+        hpi: "25-year-old man inverted his right ankle playing basketball last night. Able to take a few limping steps afterward; now pain with full weight bearing. Lateral swelling and bruising with point tenderness at the posterior edge of the lateral malleolus. Asthma (albuterol PRN). NKDA."
+      },
+      differential: [
+        { condition: "Lateral ankle sprain (ATFL)", likelihood: "higher", rationale: "Inversion mechanism, lateral swelling." },
+        { condition: "Lateral malleolus (Weber A/B) fracture", likelihood: "possible", rationale: "Posterior malleolar bone tenderness." },
+        { condition: "Fifth metatarsal base fracture", likelihood: "consider", rationale: "Check midfoot tenderness." }
+      ],
+      workup: [{ item: "Ankle X-ray 3 views", rationale: "Ottawa positive" }],
+      source: "model"
+    }
+  },
+  {
+    patientId: pt(2),
+    hoursAgo: 20,
+    chiefComplaint: "Need refill on blood pressure meds, almost out",
+    responses: [
+      q("meds", "Which medications?", "Lisinopril 20 and atorvastatin 40."),
+      q("bp", "Home blood pressure readings?", "Usually 128\u2013134 over 80s."),
+      q("side", "Any side effects or new symptoms?", "No cough, no swelling, feel fine."),
+      q("labs", "Last labs?", "About 14 months ago.")
+    ],
+    brief: {
+      summary: "59M with HTN and HLD requesting refills; home BP 128\u2013134/80s; asymptomatic; labs overdue (~14 months).",
+      flags: ["Labs overdue \u2014 BMP and lipids due on ACE inhibitor/statin"],
+      disposition: { level: "routine", label: "Routine scheduled visit", timeframe: "at your convenience", rationale: "Your blood pressure sounds well controlled. We\u2019ll refill your medicines and get your yearly labs.", safetyNet: "Seek care right away for chest pain, severe headache, vision changes, or facial/lip swelling." },
+      note: {
+        plan: ["Refill lisinopril 20 mg and atorvastatin 40 mg \xD7 90 days", "Order BMP, lipid panel, A1c; schedule annual visit", "Continue home BP log"],
+        assessment: "Essential hypertension, controlled. Hyperlipidemia on statin. Health maintenance labs overdue.",
+        objective: ["Home BP log review", "In-office BP at annual visit"],
+        hpi: "59-year-old man with hypertension and hyperlipidemia requests refills of lisinopril 20 mg and atorvastatin 40 mg. Home BP 128\u2013134/80s. Denies cough, angioedema, myalgias, chest pain. Last labs ~14 months ago."
+      },
+      differential: [],
+      workup: [{ item: "BMP, lipid panel, A1c", rationale: "Monitoring on ACE-I/statin; diabetes screening" }],
+      source: "model"
+    }
+  },
+  {
+    patientId: pt(8),
+    hoursAgo: 26,
+    chiefComplaint: "Red, hot, swollen spot on my shin that is spreading",
+    responses: [
+      q("onset", "When did it start?", "Two days ago after I scraped it on a ladder. Redness has doubled since yesterday."),
+      q("fever", "Fever or chills?", "Felt chilled last night, 100.6."),
+      q("pus", "Any pus or a pocket of fluid?", "No pus. Just red, warm and tender.")
+    ],
+    brief: {
+      summary: "48M with T2DM, 2 days of spreading erythema, warmth and tenderness of the shin after abrasion, low-grade fever 100.6\xB0F; no purulence.",
+      flags: ["Spreading redness with fever in a patient with diabetes"],
+      disposition: { level: "urgent", label: "Be seen today", timeframe: "today", rationale: "A skin infection that is spreading with a fever should be examined and treated today.", safetyNet: "Go to the ER if the redness spreads quickly, you get a high fever, the skin turns dark or blisters, or pain seems far worse than it looks." },
+      note: {
+        plan: ["In-person exam today; mark borders", "Non-purulent cellulitis: cephalexin 500 mg QID \xD7 5\u20137 days", "Glucose check; recheck in 48 h; ED if systemic toxicity or rapid spread"],
+        assessment: "Non-purulent cellulitis of the lower leg in a patient with diabetes, low-grade fever, no sepsis features reported.",
+        objective: ["Vitals", "Erythema margins marked", "Fluctuance (abscess) or crepitus", "Point-of-care glucose"],
+        hpi: "48-year-old man with type 2 diabetes scraped his shin on a ladder 2 days ago; now spreading erythema, warmth, tenderness (doubled in 24 h), chills and Tmax 100.6\xB0F. No purulence. NKDA. Meds: metformin."
+      },
+      differential: [
+        { condition: "Non-purulent cellulitis", likelihood: "higher", rationale: "Spreading erythema after skin break with fever." },
+        { condition: "Early abscess", likelihood: "possible", rationale: "Assess for fluctuance." },
+        { condition: "Necrotizing soft-tissue infection", likelihood: "consider", rationale: "Diabetes \u2014 pain out of proportion or crepitus would change disposition." }
+      ],
+      workup: [{ item: "Point-of-care glucose; CBC if febrile at visit", rationale: "Glycemic control, systemic response" }],
+      source: "model"
+    }
+  },
+  {
+    patientId: pt(5),
+    hoursAgo: 30,
+    chiefComplaint: "Lower back pain after moving furniture",
+    responses: [
+      q("onset", "When did it start?", "Four days ago after lifting a dresser."),
+      q("leg", "Pain or numbness down the leg?", "No, it stays in my low back."),
+      q("red", "Trouble controlling bladder/bowels, numbness in groin, fever?", "No to all.")
+    ],
+    brief: {
+      summary: "42F with 4 days of mechanical low back pain after lifting; no radicular symptoms; no red flags.",
+      flags: [],
+      disposition: { level: "selfcare", label: "Self-care at home", timeframe: "monitor", rationale: "This sounds like a back muscle strain, which usually improves on its own in a few weeks with movement and over-the-counter pain relief.", safetyNet: "Get care right away if you lose control of your bladder or bowels, have numbness in the groin, leg weakness, or fever." },
+      note: {
+        plan: ["Stay active, avoid bed rest; heat", "NSAID (ibuprofen 400\u2013600 mg TID with food) \xD7 1\u20132 weeks if no contraindication", "No imaging; follow up if not improving in 4\u20136 weeks"],
+        assessment: "Acute mechanical low back pain (lumbar strain), no red flags.",
+        objective: ["None required for self-care disposition"],
+        hpi: "42-year-old woman with 4 days of axial low back pain after lifting a dresser. Denies radiation, paresthesias, weakness, saddle anesthesia, bowel/bladder dysfunction, fever, or trauma. No PMH. NKDA."
+      },
+      differential: [{ condition: "Lumbar muscle strain", likelihood: "higher", rationale: "Lifting mechanism, axial pain, no neuro findings." }],
+      workup: [],
+      source: "model"
+    }
+  },
+  {
+    patientId: pt(9),
+    hoursAgo: 46,
+    chiefComplaint: "Migraines more often lately, sumatriptan not lasting",
+    responses: [
+      q("freq", "How often now?", "About 6\u20138 a month, used to be 2."),
+      q("pattern", "Same as your usual migraines?", "Yes, same one-sided throbbing with light sensitivity. No new symptoms."),
+      q("red", "Worst headache of your life, weakness, vision loss, fever?", "No.")
+    ],
+    brief: {
+      summary: "33F with known migraine without aura, frequency up from ~2 to 6\u20138/month; typical features; no red flags; using sumatriptan.",
+      flags: ["Rising abortive use \u2014 screen for medication-overuse headache"],
+      disposition: { level: "telehealth", label: "Telehealth visit within a few days", timeframe: "within 3 days", rationale: "Your headaches sound like your usual migraines, just more often. A video visit can review prevention options.", safetyNet: "Go to the ER for a sudden \u201Cworst ever\u201D headache, weakness, trouble speaking, vision loss, or headache with fever and stiff neck." },
+      note: {
+        plan: ["Start preventive therapy (e.g., propranolol 40 mg BID or topiramate 25 mg nightly, titrate) \u2014 shared decision", "Limit triptan to \u2264 9 days/month; headache diary", "Follow-up 6\u20138 weeks"],
+        assessment: "Migraine without aura, increasing frequency (6\u20138/month) \u2014 candidate for prophylaxis; assess for medication-overuse.",
+        objective: ["Video neuro screen", "BP"],
+        hpi: "33-year-old woman with migraine without aura reports increase from ~2 to 6\u20138 attacks/month, stereotyped (unilateral throbbing, photophobia). Denies thunderclap onset, focal deficits, fever. Uses sumatriptan 50 mg PRN with shorter relief. NKDA."
+      },
+      differential: [
+        { condition: "Episodic migraine, increasing frequency", likelihood: "higher", rationale: "Stereotyped attacks." },
+        { condition: "Medication-overuse headache", likelihood: "possible", rationale: "Frequent triptan use." }
+      ],
+      workup: [],
+      source: "model"
+    }
+  },
+  {
+    patientId: pt(7),
+    hoursAgo: 70,
+    chiefComplaint: "Tired all the time and gaining weight",
+    responses: [
+      q("dur", "How long?", "About 3 months."),
+      q("thyroid", "Taking your thyroid pill every day?", "Yes, but sometimes with my coffee and calcium in the morning."),
+      q("other", "Other symptoms?", "Cold all the time, dry skin, constipation.")
+    ],
+    brief: {
+      summary: "54F with hypothyroidism on levothyroxine 75 mcg, 3 months of fatigue, weight gain, cold intolerance, constipation; co-ingesting with coffee and calcium.",
+      flags: ["Levothyroxine taken with calcium/coffee \u2014 absorption"],
+      disposition: { level: "routine", label: "Routine visit with labs", timeframe: "within 1\u20132 weeks", rationale: "Your symptoms may mean your thyroid dose needs adjusting \u2014 a blood test will tell us.", safetyNet: "Seek care sooner for chest pain, shortness of breath, confusion, or severe swelling." },
+      note: {
+        plan: ["TSH, free T4, CBC, BMP", "Counsel: take levothyroxine on empty stomach, 4 h apart from calcium, 30\u201360 min before coffee", "Adjust dose per TSH; recheck 6\u20138 weeks after change"],
+        assessment: "Symptomatic hypothyroidism, likely under-replacement from impaired absorption.",
+        objective: ["Weight, HR, BP", "Thyroid exam"],
+        hpi: "54-year-old woman with hypothyroidism on levothyroxine 75 mcg reports 3 months of fatigue, weight gain, cold intolerance, dry skin, constipation. Takes dose with coffee and calcium. NKDA."
+      },
+      differential: [
+        { condition: "Under-replaced hypothyroidism", likelihood: "higher", rationale: "Classic symptoms; absorption interference." },
+        { condition: "Anemia", likelihood: "consider", rationale: "Fatigue." },
+        { condition: "Depression", likelihood: "consider", rationale: "Screen PHQ-2." }
+      ],
+      workup: [{ item: "TSH, free T4, CBC", rationale: "Dose adequacy; alternative causes of fatigue" }],
+      source: "model"
+    }
+  },
+  {
+    patientId: pt(10),
+    hoursAgo: 96,
+    chiefComplaint: "Cough and congestion for 4 days",
+    responses: [
+      q("symptoms", "What symptoms?", "Runny nose, sore throat at first, now a cough. Low energy."),
+      q("fever", "Fever or trouble breathing?", "Maybe 99.8 the first day. Breathing fine."),
+      q("exposure", "Anyone sick around you?", "My kids had colds last week.")
+    ],
+    brief: {
+      summary: "38M with 4 days of rhinorrhea, initial sore throat, now cough; minimal fever; no dyspnea; sick contacts. Viral URI.",
+      flags: [],
+      disposition: { level: "selfcare", label: "Self-care at home", timeframe: "monitor", rationale: "This sounds like a common cold, which usually clears in 7\u201310 days without antibiotics.", safetyNet: "Get seen if you have trouble breathing, fever over 102\xB0F, symptoms lasting more than 10 days, or you start improving and then get worse." },
+      note: {
+        plan: ["Supportive care: fluids, honey, saline rinse, OTC analgesics", "No antibiotics indicated", "Return if > 10 days, double-sickening, or dyspnea"],
+        assessment: "Acute viral upper respiratory infection.",
+        objective: ["None required for self-care disposition"],
+        hpi: "38-year-old man with 4 days of rhinorrhea, sore throat (resolved) and cough, Tmax 99.8\xB0F on day 1. Denies dyspnea or chest pain. Children with recent colds. No PMH. NKDA."
+      },
+      differential: [{ condition: "Viral URI", likelihood: "higher", rationale: "Typical course, sick contacts." }],
+      workup: [],
+      source: "model"
+    }
+  }
+];
+
+// src/server/api/demo/practice/GET.ts
+async function handler60(_req, res) {
+  try {
+    const [p] = await db.select().from(practices).where(and(eq(practices.slug, DEMO_PRACTICE_SLUG), eq(practices.isDemo, true))).limit(1);
+    if (!p) return res.status(404).json({ error: "Demo not set up. Run npm run demo:seed." });
+    const rows = await db.select({
+      id: intakeSessions.id,
+      chiefComplaint: intakeSessions.chiefComplaint,
+      aiSummary: intakeSessions.aiSummary,
+      aiFlags: intakeSessions.aiFlags,
+      aiBrief: intakeSessions.aiBrief,
+      responses: intakeSessions.responses,
+      createdAt: intakeSessions.createdAt,
+      patientId: intakeSessions.userId,
+      patientName: user.name
+    }).from(intakeSessions).innerJoin(user, eq(user.id, intakeSessions.userId)).where(and(eq(intakeSessions.practiceId, p.id), eq(intakeSessions.sample, true), eq(intakeSessions.status, "complete"))).orderBy(desc(intakeSessions.createdAt)).limit(100);
+    const now2 = /* @__PURE__ */ new Date();
+    const shifted = rebaseDemoTimes(rows.map((r) => r.createdAt ?? now2), now2);
+    const ids = [...new Set(rows.map((r) => r.patientId))];
+    const profiles = ids.length ? await db.select({ userId: patientProfiles.userId, dateOfBirth: patientProfiles.dateOfBirth, gender: patientProfiles.gender, conditions: patientProfiles.conditions, medications: patientProfiles.medications, allergies: patientProfiles.allergies }).from(patientProfiles).where(inArray(patientProfiles.userId, ids)) : [];
+    const profileMap = new Map(profiles.map((x) => [x.userId, x]));
+    const offsetMs = rows.length ? now2.getTime() - (rows[0].createdAt ?? now2).getTime() : 0;
+    const stats = await practiceStats(p.id, { sampleOnly: true, now: new Date(now2.getTime() - offsetMs) });
+    stats.daily = stats.daily.map((d) => {
+      const day = /* @__PURE__ */ new Date(`${d.day}T12:00:00Z`);
+      return { ...d, day: new Date(day.getTime() + offsetMs).toISOString().slice(0, 10) };
+    });
+    const config3 = practiceConfig(p);
+    const billable = Math.max(0, stats.completed - p.includedIntakesPerMonth);
+    res.json({
+      practice: { name: p.name, slug: p.slug, config: config3, pricePerIntakeCents: p.pricePerIntakeCents, includedIntakesPerMonth: p.includedIntakesPerMonth },
+      stats,
+      usage: { intakes: stats.completed, billable, estimatedCents: estimateCents(billable, p.pricePerIntakeCents), illustrative: true },
+      intakes: rows.map((r, i) => {
+        const { userId: _omit, ...profile } = profileMap.get(r.patientId) ?? { userId: "" };
+        void _omit;
+        return {
+          id: r.id,
+          chiefComplaint: r.chiefComplaint,
+          aiSummary: r.aiSummary,
+          aiFlags: r.aiFlags,
+          aiBrief: r.aiBrief,
+          responses: r.responses,
+          createdAt: shifted[i].toISOString(),
+          patientName: r.patientName,
+          profile: Object.keys(profile).length ? profile : null
+        };
+      })
+    });
+  } catch (error3) {
+    logErr("demo.practice.error", error3);
+    res.status(500).json({ error: "Failed to load demo" });
   }
 }
 
@@ -88345,6 +89654,9 @@ var rlRequest = rateLimit({ name: "visit-request", limit: 5, windowMs: 60 * MIN2
 var rlIntake = rateLimit({ name: "intake", limit: 30, windowMs: 60 * MIN2 });
 var rlAnswer = rateLimit({ name: "checkin-answer", limit: 20, windowMs: 60 * MIN2 });
 var rlAccess = rateLimit({ name: "access-request", limit: 5, windowMs: 60 * MIN2, key: byIp });
+var rlPractice = rateLimit({ name: "practice-create", limit: 5, windowMs: 60 * MIN2 });
+var rlInvite = rateLimit({ name: "practice-invite", limit: 30, windowMs: 60 * MIN2 });
+var rlPublic = rateLimit({ name: "public-read", limit: 120, windowMs: 10 * MIN2, key: byIp });
 app.post("/api/auth/reauth", rlAuth, handler5);
 app.post("/api/auth/:action", rlAuth, handler2);
 app.get("/api/auth/:action/:detail", handler3);
@@ -88389,6 +89701,20 @@ app.post("/api/companion/checkins/:id/answer", rlAnswer, handler43);
 app.get("/api/companion/run", handler44);
 app.get("/api/provider/checkins", handler45);
 app.post("/api/provider/checkins/:id/acknowledge", handler46);
+app.get("/api/practice/billing/sweep", handler57);
+app.post("/api/practice/invites/accept", rlAuth, handler56);
+app.get("/api/practice", handler47);
+app.post("/api/practice", rlPractice, handler48);
+app.get("/api/practice/:id", handler49);
+app.put("/api/practice/:id", handler50);
+app.get("/api/practice/:id/team", handler51);
+app.post("/api/practice/:id/invites", rlInvite, handler52);
+app.post("/api/practice/:id/members/:userId/remove", handler53);
+app.post("/api/practice/:id/billing/checkout", handler54);
+app.post("/api/practice/:id/billing/portal", handler55);
+app.get("/api/public/practice/:slug", rlPublic, handler58);
+app.post("/api/public/practice/:slug/eligibility", rlPublic, handler59);
+app.get("/api/demo/practice", rlPublic, handler60);
 app.use("/api", apiErrorHandler);
 function baseUrl(req) {
   return `${req.protocol}://${req.hostname}`;

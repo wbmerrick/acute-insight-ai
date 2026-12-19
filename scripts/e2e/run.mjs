@@ -40,6 +40,7 @@ const SUITES = {
   deid:      { ACCOUNT_DELETE_MODE: 'deidentify' },
   scope:     { PROVIDER_SCOPE: 'assigned' },
   mfa:       { REQUIRE_MFA_CLINICIANS: 'true' },
+  practice:  { ...stripe, STRIPE_INTAKE_PRICE_ID: 'price_intake_stub', PROVIDER_SCOPE: 'assigned' },
   email:     { RESEND_API_KEY: 're_stub', RESEND_API_BASE: 'http://127.0.0.1:4243', EMAIL_FROM: 'Acute Insight <no-reply@acuteinsight.ai>' },
 };
 

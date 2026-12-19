@@ -19,6 +19,7 @@ export interface AuditInput {
   resourceType?: string;
   resourceId?: string | number | null;
   patientUserId?: string | null;
+  practiceId?: number | null;
   meta?: Record<string, string | number | boolean | null>;
 }
 
@@ -59,6 +60,7 @@ export function audit(req: Request | null, input: AuditInput): void {
     resourceType: input.resourceType ?? null,
     resourceId: input.resourceId == null ? null : String(input.resourceId).slice(0, 64),
     patientUserId: input.patientUserId ?? null,
+    practiceId: input.practiceId ?? null,
     ip: req ? clientIp(req) : null,
     userAgent: req ? String(req.headers['user-agent'] ?? '').slice(0, 255) : null,
     meta: safeMeta(input.meta),

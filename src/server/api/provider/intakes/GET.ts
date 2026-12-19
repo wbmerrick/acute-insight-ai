@@ -1,28 +1,22 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { intakeSessions, user, patientProfiles } from '../../../db/schema.js';
-import { eq, desc, inArray } from 'drizzle-orm';
-import { requireSession } from '../../../lib/session.js';
+import { eq, desc, inArray, and } from 'drizzle-orm';
 import { audit } from '../../../lib/audit.js';
-import { mfaRequired } from '../../../lib/dispatch.js';
 import { visiblePatientIds, providerScope } from '../../../lib/scope.js';
+import { requireIntakeViewer, intakeVisibilityWhere } from '../../../lib/tenancy.js';
+import { passesDirectScope } from '../../../lib/practice.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
-    // Verify session
-    const session = await requireSession(req, res, 'clinical');
-    if (!session) return;
+    // Acute Insight clinicians/staff and practice members (MFA + idle enforced inside).
+    const viewer = await requireIntakeViewer(req, res);
+    if (!viewer) return;
+    const session = { userId: viewer.userId };
+    const visibility = viewer.visibility;
 
-    // Must be a provider or admin
-    const dbUser = await db.select().from(user).where(eq(user.id, session.userId)).limit(1);
-    if (!dbUser[0] || (dbUser[0].role !== 'provider' && !dbUser[0].isAdmin)) {
-      return res.status(403).json({ error: 'Forbidden' });
-    }
-    if (mfaRequired() && !dbUser[0].twoFactorEnabled) {
-      return res.status(403).json({ error: 'Two-step verification is required for clinician access', code: 'mfa_required' });
-    }
-
-    const allowed = await visiblePatientIds(session.userId, !!dbUser[0].isAdmin);
+    // Tenancy first (which practice's records), then minimum-necessary for direct intakes (PROVIDER_SCOPE).
+    const allowed = await visiblePatientIds(viewer.userId, viewer.isAdmin);
 
     // Fetch all completed intakes with patient info
     const intakesAll = await db
@@ -39,12 +33,13 @@ export default async function handler(req: Request, res: Response) {
         patientId: intakeSessions.userId,
         patientName: user.name,
         patientEmail: user.email,
+        practiceId: intakeSessions.practiceId,
       })
       .from(intakeSessions)
       .innerJoin(user, eq(intakeSessions.userId, user.id))
-      .where(eq(intakeSessions.status, 'complete'))
+      .where(and(eq(intakeSessions.status, 'complete'), intakeVisibilityWhere(visibility)))
       .orderBy(desc(intakeSessions.createdAt));
-    const intakes = allowed ? intakesAll.filter((i) => allowed.has(i.patientId)) : intakesAll;
+    const intakes = intakesAll.filter((i) => passesDirectScope(i, allowed));
 
     // Fetch profiles for all patients
     const patientIds = [...new Set(intakes.map((i) => i.patientId))];
@@ -65,7 +60,7 @@ export default async function handler(req: Request, res: Response) {
       profile: profileMap.get(intake.patientId) ?? null,
     }));
 
-    audit(req, { action: 'provider.intakes.list', actorUserId: session.userId, actorRole: dbUser[0].isAdmin ? 'admin' : 'provider', resourceType: 'intake', meta: { count: result.length, scope: providerScope() } });
+    audit(req, { action: 'provider.intakes.list', actorUserId: session.userId, actorRole: viewer.isAdmin ? 'admin' : 'provider', resourceType: 'intake', meta: { count: result.length, scope: providerScope(), tenancy: visibility.kind } });
     res.json(result);
   } catch (error) {
     console.error(

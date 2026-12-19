@@ -83,3 +83,16 @@ export function resetPasswordTemplate(rawName: string | null, url: string) {
   );
   return { subject: 'Reset your password — Acute Insight', ...t };
 }
+
+export function practiceInviteTemplate(rawInviter: string | null, rawPractice: string, role: string, url: string) {
+  const inviter = greetName(rawInviter);
+  const practice = escapeHtml(rawPractice.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120));
+  const roleLabel = role === 'owner' ? 'an owner' : role === 'admin' ? 'an admin' : 'a clinician';
+  const t = shell(
+    `Join ${practice} on Acute Insight`,
+    `${inviter ? `${inviter} invited you` : 'You were invited'} to join <strong>${practice}</strong> as ${roleLabel}. The invite works for 7 days.`,
+    { label: 'Accept invite', url },
+    "If you weren't expecting this, you can ignore it — nothing happens unless you accept.",
+  );
+  return { subject: `You're invited to ${rawPractice.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80)} on Acute Insight`, ...t };
+}

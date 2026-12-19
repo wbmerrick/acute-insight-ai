@@ -28,12 +28,14 @@ export default async function handler(req: Request, res: Response) {
     const st = state.toUpperCase();
 
     const [intake] = await db
-      .select({ id: intakeSessions.id, status: intakeSessions.status, chiefComplaint: intakeSessions.chiefComplaint, brief: intakeSessions.aiBrief })
+      .select({ id: intakeSessions.id, status: intakeSessions.status, chiefComplaint: intakeSessions.chiefComplaint, brief: intakeSessions.aiBrief, practiceId: intakeSessions.practiceId })
       .from(intakeSessions)
       .where(and(eq(intakeSessions.id, id), eq(intakeSessions.userId, userId)))
       .limit(1);
     if (!intake) return res.status(404).json({ error: 'Intake not found' });
     if (intake.status !== 'complete') return res.status(409).json({ error: 'Finish the intake first' });
+    // A clinic's intake belongs to that clinic: it never enters the open marketplace queue.
+    if (intake.practiceId != null) return res.status(409).json({ error: 'Your clinic has your intake and will follow up with you directly.', code: 'practice_intake' });
 
     const brief = intake.brief as ClinicalBrief | null;
     const acuity = brief?.disposition?.level as Acuity | undefined;

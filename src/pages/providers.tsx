@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion } from 'motion/react';
+import { Link } from 'react-router';
 // Link no longer used after the CTA became the early-access form
 import { providers } from 'virtual:content';
 
@@ -293,6 +294,9 @@ export default function ProvidersPage() {
                   {providers.hero.secondaryButton}
                 </a>
               </motion.div>
+              <motion.p variants={fadeUp} className="mt-5 text-sm" style={{ color: `hsl(var(--muted-foreground))`, fontFamily: 'var(--font-sans)' }}>
+                Run a clinic? <Link to="/demo/clinic" className="underline" style={{ color: 'hsl(var(--primary))' }}>See the clinic dashboard demo</Link> or <Link to="/signup?from=%2Fpractice" className="underline" style={{ color: 'hsl(var(--primary))' }}>start your clinic</Link> — pay per completed intake, no seats.
+              </motion.p>
             </motion.div>
           </div>
         </section>

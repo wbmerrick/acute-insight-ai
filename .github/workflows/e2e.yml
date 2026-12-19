@@ -1,7 +1,7 @@
 name: E2E
 
 # The end-to-end suites (dispatch, payments, money, payouts, companion, rights,
-# deid, scope, MFA, email) against a throwaway Postgres and local Stripe/Resend
+# deid, scope, MFA, practice, email) against a throwaway Postgres and local Stripe/Resend
 # stand-ins. No real money, no real mail, no real keys. Runs on every push and PR.
 
 on:

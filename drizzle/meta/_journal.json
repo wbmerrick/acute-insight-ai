@@ -36,6 +36,13 @@
       "when": 1793269799586,
       "tag": "0004_beta_chat_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797638143217,
+      "tag": "0005_multi_tenant_practices",
+      "breakpoints": true
     }
   ]
 }
