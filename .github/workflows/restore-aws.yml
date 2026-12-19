@@ -1,0 +1,77 @@
+name: Restore Supabase data to AWS
+
+# One-time move of the live data. Run AFTER the first "Deploy to AWS" and BEFORE switching DNS.
+# Needs repository secret SUPABASE_DATABASE_URL (the Supabase "Session pooler" or direct connection
+# string, with password) and variable AWS_DEPLOY_ROLE_ARN. Type RESTORE to confirm.
+#
+#   1. Builds the schema on RDS from our migrations (ops: migrate)
+#   2. Takes a data-only dump of Supabase's public schema and uploads it to the ops bucket
+#   3. Loads it in one transaction (ops: run-sql) — refuses if RDS already has accounts
+#   4. Compares row counts table by table and fails on any mismatch
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type RESTORE to copy the Supabase data into the empty AWS database
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  restore:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'RESTORE' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-2' }}
+    steps:
+      - name: Postgres 17 client (matches Supabase)
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Read stack outputs
+        run: |
+          out() { aws cloudformation describe-stacks --stack-name AcuteInsight --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
+          echo "OPS_FN=$(out OpsFunctionName)" >> "$GITHUB_ENV"
+          echo "OPS_BUCKET=$(out OpsBucketName)" >> "$GITHUB_ENV"
+      - name: ops task helper
+        run: |
+          cat > task.sh <<'SH'
+          set -euo pipefail
+          P=$(jq -nc --arg t "$1" --arg a "${2:-}" '{source:"acute-insight.task",task:$t} + (if $a == "" then {} else {arg:$a} end)')
+          aws lambda invoke --function-name "$OPS_FN" --cli-binary-format raw-in-base64-out --cli-read-timeout 900 --payload "$P" out.json >/dev/null
+          cat out.json; echo
+          jq -e '.ok == true' out.json >/dev/null
+          SH
+          chmod +x task.sh
+      - name: 1. Build the schema
+        run: ./task.sh migrate
+      - name: 2. Dump Supabase (data only, public schema)
+        env:
+          SRC: ${{ secrets.SUPABASE_DATABASE_URL }}
+        run: |
+          /usr/lib/postgresql/17/bin/pg_dump "$SRC" --data-only --schema=public --column-inserts --no-owner --no-privileges -f dump.sql
+          ls -la dump.sql
+          KEY="restore/supabase-$(date -u +%Y%m%dT%H%M%SZ).sql"
+          aws s3 cp dump.sql "s3://$OPS_BUCKET/$KEY" --sse AES256 --only-show-errors
+          echo "KEY=$KEY" >> "$GITHUB_ENV"
+          # Source row counts, for step 4
+          /usr/lib/postgresql/17/bin/psql "$SRC" -qtAc "select json_object_agg(relname, n_live_tup) from (select c.relname, (xpath('/row/n/text()', query_to_xml(format('select count(*) as n from public.%I', c.relname), false, true, '')))[1]::text::int as n_live_tup from pg_class c join pg_namespace s on s.oid = c.relnamespace where s.nspname = 'public' and c.relkind = 'r') t" > source.json
+          rm dump.sql
+      - name: 3. Load into RDS
+        run: ./task.sh run-sql "$KEY"
+      - name: 4. Compare row counts
+        run: |
+          ./task.sh counts
+          jq '.counts' out.json > target.json
+          jq -n --slurpfile s source.json --slurpfile t target.json '$s[0] | to_entries | map(select(.value != ($t[0][.key] // -1))) ' > diff.json
+          cat diff.json
+          jq -e 'length == 0' diff.json >/dev/null && echo "All tables match." >> "$GITHUB_STEP_SUMMARY"

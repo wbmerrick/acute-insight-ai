@@ -1,35 +1,60 @@
 /**
- * Transactional email — Resend over REST, no SDK. Off until RESEND_API_KEY and
- * EMAIL_FROM are set (then every send is logged by recipient hash, never body).
+ * Transactional email. Two transports, chosen by env; off until one is configured
+ * (then every send is logged by recipient hash, never body):
+ *   Resend      RESEND_API_KEY + EMAIL_FROM            (optional alternative)
+ *   Amazon SES  EMAIL_PROVIDER=ses + EMAIL_FROM         (AWS deploys; HIPAA-eligible, IAM role, no key)
  * Templates are PHI-free: a name and a link, nothing about health.
  */
 import { createHash } from 'node:crypto';
 
+export function emailTransport(env: NodeJS.ProcessEnv = process.env): 'ses' | 'resend' | null {
+  if (!env.EMAIL_FROM) return null;
+  if (env.EMAIL_PROVIDER === 'ses') return 'ses';
+  if (env.RESEND_API_KEY) return 'resend';
+  return null;
+}
+
 export function emailAvailable(): boolean {
-  return !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+  return emailTransport() !== null;
 }
 
 const mask = (to: string) => createHash('sha256').update(to.toLowerCase()).digest('hex').slice(0, 12);
 
+async function sendViaSes(to: string, subject: string, html: string, text: string): Promise<void> {
+  const { SESv2Client, SendEmailCommand } = await import('@aws-sdk/client-sesv2');
+  await new SESv2Client({}).send(
+    new SendEmailCommand({
+      FromEmailAddress: process.env.EMAIL_FROM,
+      Destination: { ToAddresses: [to] },
+      Content: { Simple: { Subject: { Data: subject }, Body: { Html: { Data: html }, Text: { Data: text } } } },
+    }),
+  );
+}
+
 export async function sendEmail(to: string, subject: string, html: string, text: string): Promise<boolean> {
-  if (!emailAvailable()) {
-    console.log(JSON.stringify({ event: 'email.skipped', reason: 'resend_not_configured', to: mask(to), subject }));
+  const transport = emailTransport();
+  if (!transport) {
+    console.log(JSON.stringify({ event: 'email.skipped', reason: 'email_not_configured', to: mask(to), subject }));
     return false;
   }
   try {
-    const res = await fetch((process.env.RESEND_API_BASE ?? 'https://api.resend.com') + '/emails', { // base override only for local tests
-      method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject, html, text }),
-    });
-    if (!res.ok) {
-      console.error(JSON.stringify({ event: 'email.failed', status: res.status, to: mask(to), subject }));
-      return false;
+    if (transport === 'ses') {
+      await sendViaSes(to, subject, html, text);
+    } else {
+      const res = await fetch((process.env.RESEND_API_BASE ?? 'https://api.resend.com') + '/emails', { // base override only for local tests
+        method: 'POST',
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject, html, text }),
+      });
+      if (!res.ok) {
+        console.error(JSON.stringify({ event: 'email.failed', transport, status: res.status, to: mask(to), subject }));
+        return false;
+      }
     }
-    console.log(JSON.stringify({ event: 'email.sent', to: mask(to), subject }));
+    console.log(JSON.stringify({ event: 'email.sent', transport, to: mask(to), subject }));
     return true;
   } catch (err) {
-    console.error(JSON.stringify({ event: 'email.error', to: mask(to), error: err instanceof Error ? err.message : String(err) }));
+    console.error(JSON.stringify({ event: 'email.error', transport, to: mask(to), error: err instanceof Error ? err.message : String(err) }));
     return false;
   }
 }

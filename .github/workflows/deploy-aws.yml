@@ -1,0 +1,82 @@
+name: Deploy to AWS
+
+# Manual for now: Actions → "Deploy to AWS" → Run workflow. Runs only from main, and only once
+# AWS_DEPLOY_ROLE_ARN is set (see AWS.md). Settings come from repository variables:
+#   AWS_DEPLOY_ROLE_ARN (required) · AWS_REGION (default us-east-2)
+#   AWS_DOMAIN_NAME + AWS_CERTIFICATE_ARN (switch-over) · AWS_EMAIL_FROM · AWS_ALERT_EMAIL
+#   AWS_BEDROCK_CHAT_MODEL + AWS_BEDROCK_SUMMARY_MODEL · AWS_NAT_GATEWAY · AWS_MULTI_AZ
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Admin task to run on the ops function after deploying
+        type: choice
+        default: none
+        options: [none, health, migrate, make-admin, seed-demo, counts]
+      task_arg:
+        description: "make-admin: your account email · seed-demo: owner email (optional)"
+        required: false
+
+permissions:
+  id-token: write   # OIDC → AWS, no stored keys
+  contents: read
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-2' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vitest run
+      - name: Build site and Lambda bundle
+        run: |
+          npx vite build
+          npm run build:lambda
+      - name: Install infra
+        working-directory: infra
+        run: npm ci && npm test
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: cdk deploy
+        working-directory: infra
+        run: |
+          ARGS=()
+          add() { if [ -n "$2" ]; then ARGS+=(-c "$1=$2"); fi; }
+          add domainName "${{ vars.AWS_DOMAIN_NAME }}"
+          add certificateArn "${{ vars.AWS_CERTIFICATE_ARN }}"
+          add emailFrom "${{ vars.AWS_EMAIL_FROM }}"
+          add alertEmail "${{ vars.AWS_ALERT_EMAIL }}"
+          add bedrockChatModel "${{ vars.AWS_BEDROCK_CHAT_MODEL }}"
+          add bedrockSummaryModel "${{ vars.AWS_BEDROCK_SUMMARY_MODEL }}"
+          add natGateway "${{ vars.AWS_NAT_GATEWAY }}"
+          add multiAz "${{ vars.AWS_MULTI_AZ }}"
+          add gitSha "${{ github.sha }}"
+          npx cdk deploy AcuteInsight --require-approval never --outputs-file outputs.json "${ARGS[@]}"
+      - name: Run admin task
+        if: inputs.task != 'none'
+        working-directory: infra
+        run: |
+          FN=$(node -e "console.log(require('./outputs.json').AcuteInsight.OpsFunctionName)")
+          PAYLOAD=$(node -e "console.log(JSON.stringify({source:'acute-insight.task',task:process.argv[1],arg:process.argv[2]||undefined}))" "${{ inputs.task }}" "${{ inputs.task_arg }}")
+          aws lambda invoke --function-name "$FN" --cli-binary-format raw-in-base64-out --payload "$PAYLOAD" result.json >/dev/null
+          cat result.json; echo
+          node -e "process.exit(require('./result.json').ok ? 0 : 1)"
+      - name: Summary
+        working-directory: infra
+        run: |
+          node -e "const o=require('./outputs.json').AcuteInsight; console.log('Site: '+o.SiteUrl+'\nCloudFront: '+o.CloudFrontDomain)" >> "$GITHUB_STEP_SUMMARY"

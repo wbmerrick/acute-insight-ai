@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig, configDefaults } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { existsSync } from 'node:fs';
 import path from 'path';
@@ -13,6 +13,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',
+    // infra/ is its own package with its own dependencies and tests (cd infra && npm test).
+    exclude: [...configDefaults.exclude, 'infra/**'],
     // Use forks pool to isolate memory per test file (prevents OOM)
     pool: 'forks',
     poolOptions: {

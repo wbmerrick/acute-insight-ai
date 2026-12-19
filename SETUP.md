@@ -44,23 +44,12 @@ DATABASE_URL="postgres://acute:localdev@127.0.0.1:5432/acute_insight?sslmode=dis
   BETTER_AUTH_SECRET=<secret> ANTHROPIC_API_KEY=<key> npm run dev
 ```
 
-**Production — Vercel (current setup):** the repo deploys as a static SPA (`vite build` →
-`dist/client`, built remotely) plus one serverless function: `api/index.js`, a committed
-esbuild bundle of the whole Express API (`src/server/app.ts`). After ANY change under
-`src/server/` or `src/lib/`, regenerate it before pushing:
+**Production — AWS:** see [AWS.md](AWS.md). GitHub Actions → **Deploy to AWS** builds the site and the
+Lambda bundle (`npm run build:lambda`) and deploys the CDK stack in `infra/`; app settings live in
+Secrets Manager (`acute-insight/app`).
 
-```bash
-npm run build:api && git add api/index.js
-```
-
-Env vars the deployment needs (Vercel → Project → Settings → Environment Variables):
-`DATABASE_URL` (Supabase transaction-pooler URI), `BETTER_AUTH_SECRET`,
-`BETTER_AUTH_URL` (the site's public URL), and `ANTHROPIC_API_KEY` for real AI.
-Optional: `BETTER_AUTH_TRUSTED_ORIGINS` (comma-separated) when serving custom domains.
-
-**Production — standalone server (alternative):** `npm run build`, then run the SSR bundle
-(`dist/entry.js`) under Node 22 with the same env vars. This path serves SSR'd pages;
-the Vercel path serves the SPA.
+**Standalone server (alternative):** `npm run build`, then run the SSR bundle (`dist/entry.js`) under
+Node 22 with `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `ANTHROPIC_API_KEY`.
 
 ## 5. Bootstrapping roles
 

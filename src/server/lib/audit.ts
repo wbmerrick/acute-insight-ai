@@ -24,15 +24,15 @@ export interface AuditInput {
 }
 
 /**
- * The caller's IP as seen by the edge we trust. Vercel sets x-real-ip to the
+ * The caller's IP as seen by the edge we trust. CloudFront sets x-real-ip to the
  * connecting client and appends to x-forwarded-for; a client can prepend
  * anything it likes to x-forwarded-for, so the FIRST entry is never trusted —
  * the LAST one was written by the proxy in front of us.
  */
 export function clientIp(req: Request): string {
-  // x-real-ip is only meaningful when an edge we control sets it (Vercel does).
+  // x-real-ip is only meaningful when an edge we control sets it (CloudFront does).
   // Anywhere else a client could send it and pick its own identity.
-  const trustRealIp = !!process.env.VERCEL || process.env.TRUST_X_REAL_IP === 'true';
+  const trustRealIp = process.env.TRUST_X_REAL_IP === 'true';
   const real = req.headers['x-real-ip'];
   if (trustRealIp && typeof real === 'string' && real.trim()) return real.trim().slice(0, 64);
   const xf = req.headers['x-forwarded-for'];

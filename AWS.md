@@ -1,0 +1,115 @@
+# Acute Insight on AWS
+
+Everything that touches patient data runs in one AWS account covered by the AWS BAA.
+The app code is unchanged in spirit: the same Express API and React site, packaged for Lambda + CloudFront,
+with Claude through Amazon Bedrock, email through Amazon SES and Ace's voice through Amazon Polly.
+AWS is the only hosting; Vercel is no longer used.
+
+```
+Browser ─► CloudFront ─┬─► S3 (React site)
+                       └─► /api/* ─► API Gateway ─► Lambda "api" ─► RDS PostgreSQL (private)
+                                                       │            Bedrock (Claude), SES (email)
+EventBridge (hourly jobs) ────────────────────────────►┘
+Lambda "ops" — migrations, restore, demo seed; invoked only by GitHub Actions / the console, never on the internet
+```
+
+Estimated cost at pilot volume: about **$35–65/month** (NAT instance, single database). Claude usage is extra.
+
+## What's in the repo
+
+| Path | What it is |
+| --- | --- |
+| `infra/` | AWS CDK app: the whole environment as code (`cd infra && npm test` checks its security properties) |
+| `infra/bootstrap/github-deploy-role.yaml` | One-time template that lets GitHub deploy without stored AWS keys |
+| `src/server/lambda-entry.ts` | Lambda handler: HTTP, hourly jobs, admin tasks |
+| `src/server/lib/bedrock.ts` | Claude through Bedrock (on when `AI_PROVIDER=bedrock`) |
+| `.github/workflows/deploy-aws.yml` | Actions → **Deploy to AWS** (manual) |
+| `.github/workflows/restore-aws.yml` | Actions → **Restore Supabase data to AWS** (one time) |
+
+## Setup — Will's steps, in order
+
+**1. AWS account** (15 min)
+- Create the account at aws.amazon.com with a business email. Turn on MFA for the root login right away.
+- Region for everything: **US East (Ohio), us-east-2**.
+
+**2. Sign the BAA** (2 min) — AWS console → **AWS Artifact** → Agreements → Account agreements →
+**AWS Business Associate Addendum** → Accept. Do this before any real patient data is loaded.
+
+**3. Turn on Claude in Bedrock** (5 min) — Bedrock console (us-east-2) → Model access → request
+Anthropic **Claude Haiku** and **Claude Sonnet** (Anthropic asks a short use-case form). Then under
+Cross-region inference, copy the two inference-profile IDs.
+
+**4. Let GitHub deploy** (10 min)
+- Open **CloudShell** (the `>_` icon in the console) and run, with your 12-digit account id:
+  `npx aws-cdk@2 bootstrap aws://ACCOUNT_ID/us-east-2`
+- CloudFormation → Create stack → Upload `infra/bootstrap/github-deploy-role.yaml` → name it
+  `acute-insight-github` → create. Copy the **DeployRoleArn** output.
+- GitHub → repo Settings → Secrets and variables → Actions → **Variables**:
+
+| Variable | Value |
+| --- | --- |
+| `AWS_DEPLOY_ROLE_ARN` | the DeployRoleArn from above (required) |
+| `AWS_ALERT_EMAIL` | where budget and error alerts go |
+| `AWS_BEDROCK_CHAT_MODEL` | the Haiku inference-profile id |
+| `AWS_BEDROCK_SUMMARY_MODEL` | the Sonnet inference-profile id |
+
+**5. First deploy** — GitHub → Actions → **Deploy to AWS** → Run workflow → task **migrate**.
+About 20 minutes the first time (the database takes longest). The run's summary shows the staging address.
+Confirm the alert-subscription email AWS sends you.
+
+**6. Settings** — Secrets Manager → `acute-insight/app` → Retrieve → Edit. Fill in the empty values
+(Stripe, Twilio, Google sign-in); any other setting from `env.example` can be added here as a new key.
+Keep the generated `BETTER_AUTH_SECRET` — this is a fresh start, so there is no old value to match.
+New settings apply as the function restarts (within the hour); to apply now, Lambda → the `Api`
+function → Configuration → Environment variables → Edit → Save.
+
+**7. Your admin account** — the launch starts with an empty database; the old Supabase data is not
+carried over. Sign up on the staging address with your email, then Deploy to AWS → task **make-admin**,
+task_arg = that email. (The **Restore Supabase data to AWS** workflow stays in the repo, unused.)
+
+**8. Test on the staging address** — sign up, enable two-step verification, then patient intake, provider
+inbox, `/practice`, `/demo/clinic`. To load the sales demo: Deploy to AWS with task **seed-demo**
+(task_arg: your email to own it).
+
+**9. Email** — set variable `AWS_EMAIL_FROM` (e.g. `no-reply@acuteinsight.ai`), deploy, then in the SES
+console add the three DKIM CNAME records it shows to GoDaddy DNS, and request production access
+(new SES accounts can only send to verified addresses).
+
+**10. Switch over**
+- Certificate Manager, region **us-east-1** (CloudFront requires it) → Request → `acuteinsight.ai` and
+  `www.acuteinsight.ai` → DNS validation → add the two CNAMEs at GoDaddy → wait for "Issued".
+- Variables `AWS_DOMAIN_NAME=acuteinsight.ai` and `AWS_CERTIFICATE_ARN=<that certificate>` → deploy.
+- DNS: GoDaddy cannot point the bare domain at CloudFront, so move DNS to **Route 53** (~$0.50/month):
+  create a hosted zone for acuteinsight.ai, recreate the records, add ALIAS records for `acuteinsight.ai`
+  and `www` → the CloudFront domain from the deploy summary, then change the nameservers at GoDaddy.
+- Stripe and Twilio webhooks keep the same `https://acuteinsight.ai/...` addresses — nothing to change.
+- Watch the uptime check for 48 hours. The old Vercel and Supabase projects can be deleted any time.
+
+## Admin tasks (ops function)
+
+Run from Actions → Deploy to AWS (task input), or Lambda console → `Ops` → Test with
+`{"source":"acute-insight.task","task":"<name>","arg":"<optional>"}`.
+
+| Task | Does |
+| --- | --- |
+| `health` | Connects to the database and returns the time |
+| `migrate` | Applies new migrations, then the roles + row-level-security script, and sets the app role's password |
+| `baseline` | Marks migrations up to `arg` (a tag) as already applied — only for a database restored with its schema |
+| `run-sql` | Loads a data-only dump from the ops bucket (`arg` = S3 key); refuses if accounts already exist |
+| `counts` | Row count per table |
+| `make-admin` | Makes the account with email `arg` a platform admin (sign up first) |
+| `seed-demo` | Creates/refreshes the demo clinic; `arg` = an account email to make its owner |
+
+## How it is locked down
+
+- Database: private subnets only, encrypted, 14-day backups, deletion protection; only the functions can reach it.
+- Two functions, least privilege: `api` logs in as the restricted `acute_app` role and cannot read the owner password; `ops` holds the owner password and has no web address.
+- Every `/api` request must carry a secret header that only CloudFront adds — calling the API Gateway address directly is refused.
+- CloudTrail audit trail (multi-region, validated, kept 6 years), GuardDuty threat detection, budget + error alarms.
+- Security headers (CSP, HSTS, frame-deny) on every response, set by CloudFront.
+
+## Things to know
+
+- **Ace's replies arrive whole, not word by word.** API Gateway buffers responses, so the typing effect is lost; the content is the same. Lambda response streaming can bring it back later.
+- **Cold starts:** the first request after a quiet spell takes 1–2 s longer.
+- `npm run build:lambda` builds the AWS bundle; the deploy workflow runs it, so nothing is committed.

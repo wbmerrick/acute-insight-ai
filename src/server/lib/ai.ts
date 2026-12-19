@@ -18,6 +18,7 @@
 
 import { getSecret } from '#airo/secrets';
 import { coerceClinicalBrief, type ClinicalBrief } from '../../lib/clinical-brief.js';
+import { bedrockConfigured, bedrockModels, bedrockInvoke, bedrockStream } from './bedrock.js';
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -34,16 +35,19 @@ function getApiKey(): string | null {
   return typeof key === 'string' && key.trim() ? key.trim() : null;
 }
 
+/** Claude is reachable either directly (API key) or through Amazon Bedrock (AWS deploys). */
 export function aiAvailable(): boolean {
-  return getApiKey() !== null;
+  return bedrockConfigured() || getApiKey() !== null;
 }
 
 function chatModel(): string {
+  if (bedrockConfigured()) return bedrockModels().chat;
   const m = getSecret('ANTHROPIC_CHAT_MODEL');
   return typeof m === 'string' && m.trim() ? m.trim() : DEFAULT_CHAT_MODEL;
 }
 
 function summaryModel(): string {
+  if (bedrockConfigured()) return bedrockModels().summary;
   const m = getSecret('ANTHROPIC_SUMMARY_MODEL');
   return typeof m === 'string' && m.trim() ? m.trim() : DEFAULT_SUMMARY_MODEL;
 }
@@ -85,6 +89,9 @@ function anthropicHeaders(apiKey: string): Record<string, string> {
 }
 
 async function callAnthropic(opts: CallOptions): Promise<string> {
+  if (bedrockConfigured()) {
+    return bedrockInvoke({ model: opts.model, system: opts.system, messages: opts.messages, maxTokens: opts.maxTokens }, opts.timeoutMs ?? 25_000);
+  }
   const apiKey = getApiKey();
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY not configured');
 
@@ -222,9 +229,6 @@ export async function streamIntakeReply(
   messages: ChatTurn[],
   onDelta: (chunk: string) => void
 ): Promise<string> {
-  const apiKey = getApiKey();
-  if (!apiKey) throw new Error('ANTHROPIC_API_KEY not configured');
-
   const anthropicMessages: AnthropicMessage[] = messages.map((m) => ({
     role: m.role === 'patient' ? 'user' : 'assistant',
     content: m.content,
@@ -236,6 +240,12 @@ export async function streamIntakeReply(
         '(The patient has just opened the intake. Greet them in one or two sentences, explain this takes a few minutes and helps their provider prepare, and ask what brings them in today.)',
     });
   }
+  if (bedrockConfigured()) {
+    return bedrockStream({ model: chatModel(), system: INTAKE_SYSTEM_PROMPT, messages: anthropicMessages, maxTokens: 400 }, onDelta);
+  }
+
+  const apiKey = getApiKey();
+  if (!apiKey) throw new Error('ANTHROPIC_API_KEY not configured');
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 30_000);

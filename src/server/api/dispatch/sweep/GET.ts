@@ -8,7 +8,7 @@ import { logErr } from '../../../lib/dispatch.js';
 const HOLD_HOURS = Number(process.env.VISIT_HOLD_HOURS ?? 4);
 
 /**
- * Hourly (Vercel cron, bearer CRON_SECRET). A request nobody accepted inside the
+ * Hourly (EventBridge, via the Lambda cron path). A request nobody accepted inside the
  * hold window is cancelled and any card authorization released — the patient is
  * never charged for a visit that didn't happen. Stale unpaid checkouts are closed too.
  */

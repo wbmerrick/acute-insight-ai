@@ -1,6 +1,6 @@
 name: Uptime check
 
-# Runs outside Vercel every 15 minutes. If https://acuteinsight.ai/api/health is
+# Runs outside AWS every 15 minutes. If https://acuteinsight.ai/api/health is
 # not healthy, opens (or updates) a GitHub issue labelled "site-down" — GitHub
 # emails the repo owner. When it recovers, the issue is closed with a note.
 # No secrets: uses the built-in GITHUB_TOKEN.
@@ -48,7 +48,7 @@ jobs:
               `**/api/health:** HTTP ${{ steps.probe.outputs.api_code }}`,
               `**Homepage:** HTTP ${{ steps.probe.outputs.home_code }}`,
               '',
-              'Checked from GitHub Actions (outside Vercel). Look at Vercel → Deployments and Supabase status first.',
+              'Checked from GitHub Actions (outside AWS). Look at the CloudWatch alarms and the last Deploy to AWS run first.',
               'Patients see the 911 line on every surface regardless; clinicians: stop accepting until this closes (escalation protocol E).',
             ].join('\n');
             const { data: open } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'site-down' });
