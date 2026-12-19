@@ -54,26 +54,36 @@ Cross-region inference, copy the two inference-profile IDs.
 
 **5. First deploy** — GitHub → Actions → **Deploy to AWS** → Run workflow → task **migrate**.
 About 20 minutes the first time (the database takes longest). The run's summary shows the staging address.
-Confirm the alert-subscription email AWS sends you.
+Confirm the alert-subscription email AWS sends you. Don't sign up or seed the demo yet: the restore
+(step 7) only loads into an empty database.
 
 **6. Settings** — Secrets Manager → `acute-insight/app` → Retrieve → Edit. Fill in the empty values
 (Stripe, Twilio, Google sign-in) with the same values Vercel has; any other Vercel environment variable
-can be added here as a new key. New settings apply as the function restarts (within the hour); to apply
-now, Lambda → the `Api` function → Configuration → Environment variables → Edit → Save.
+can be added here as a new key.
+- **Replace the generated `BETTER_AUTH_SECRET` with the one from Vercel.** It encrypts each clinician's
+  two-step-verification secret and backup codes; with a different value, restored accounts can't
+  complete two-step sign-in. Do this before step 7.
+- New settings apply as the function restarts (within the hour); to apply now, Lambda → the `Api`
+  function → Configuration → Environment variables → Edit → Save.
 
-**7. Move the data** (after the Supabase invoices are paid) — Supabase → project → Connect → copy the
-**Session pooler** connection string with your password → GitHub → Secrets → **Actions secret**
-`SUPABASE_DATABASE_URL`. Then Actions → **Restore Supabase data to AWS** → type `RESTORE`.
-It builds the schema, loads the data in one transaction, and fails unless every table's row count matches.
+**7. Move the data — on switch-over day** (after the Supabase invoices are paid). The copy is a snapshot:
+anything the old site accepts after it is not carried over, so the old site must take no new data from
+the restore until DNS moves. Today it is down, which already guarantees that; if it is running again by
+then, pause it first (Vercel → project → Settings → Pause).
+- Supabase → project → Connect → copy the **Session pooler** connection string with your password →
+  GitHub → Secrets → **Actions secret** `SUPABASE_DATABASE_URL`.
+- Actions → **Restore Supabase data to AWS** → type `RESTORE`. It builds the schema, loads the data in one
+  transaction, and fails unless every table's row count matches.
 
-**8. Test on the staging address** — patient intake, provider inbox, `/practice`, `/demo/clinic`.
-To load the sales demo: Deploy to AWS with task **seed-demo** (task_arg: your email to own it).
+**8. Test on the staging address** — sign in with an existing account (two-step verification should work),
+then patient intake, provider inbox, `/practice`, `/demo/clinic`. To load the sales demo: Deploy to AWS
+with task **seed-demo** (task_arg: your email to own it).
 
 **9. Email** — set variable `AWS_EMAIL_FROM` (e.g. `no-reply@acuteinsight.ai`), deploy, then in the SES
 console add the three DKIM CNAME records it shows to GoDaddy DNS, and request production access
 (new SES accounts can only send to verified addresses).
 
-**10. Switch over**
+**10. Switch over** — the same day as step 7, so the old site is never taking data the new one doesn't have.
 - Certificate Manager, region **us-east-1** (CloudFront requires it) → Request → `acuteinsight.ai` and
   `www.acuteinsight.ai` → DNS validation → add the two CNAMEs at GoDaddy → wait for "Issued".
 - Variables `AWS_DOMAIN_NAME=acuteinsight.ai` and `AWS_CERTIFICATE_ARN=<that certificate>` → deploy.
@@ -81,7 +91,7 @@ console add the three DKIM CNAME records it shows to GoDaddy DNS, and request pr
   create a hosted zone for acuteinsight.ai, recreate the records, add ALIAS records for `acuteinsight.ai`
   and `www` → the CloudFront domain from the deploy summary, then change the nameservers at GoDaddy.
 - Stripe and Twilio webhooks keep the same `https://acuteinsight.ai/...` addresses — nothing to change.
-- Watch the uptime check for 48 hours. After 30 quiet days, delete the Supabase project and the Vercel project.
+- Leave the old site paused. Watch the uptime check for 48 hours. After 30 quiet days, delete the Supabase project and the Vercel project.
 
 ## Admin tasks (ops function)
 

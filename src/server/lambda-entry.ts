@@ -125,8 +125,11 @@ async function runTask(e: TaskEvent): Promise<unknown> {
       // Restore: a data-only pg_dump (--data-only --column-inserts) uploaded to the ops bucket,
       // loaded into the schema `migrate` built. Refuses a database that already has accounts.
       if (!e.arg || !process.env.OPS_BUCKET) return { ok: false, error: 'arg (S3 key) and OPS_BUCKET required' };
-      const existing = await client.query('select count(*)::int as n from "user"');
-      if (existing.rows[0].n > 0) return { ok: false, error: `refusing to load into a database that already has ${existing.rows[0].n} accounts` };
+      // Only into an empty database: restored ids would collide with any rows already there
+      // (test sign-ups, or the demo clinic — run seed-demo AFTER the restore).
+      const existing = await client.query(`select (select count(*) from "user")::int as users, (select count(*) from intake_sessions)::int as intakes`);
+      const { users, intakes } = existing.rows[0] as { users: number; intakes: number };
+      if (users > 0 || intakes > 0) return { ok: false, error: `refusing to load into a non-empty database (${users} accounts, ${intakes} intakes). Restore first, then seed-demo and testing.` };
       const { S3Client, GetObjectCommand } = await import('@aws-sdk/client-s3');
       const obj = await new S3Client({}).send(new GetObjectCommand({ Bucket: process.env.OPS_BUCKET, Key: e.arg }));
       const sql = sqlForPg((await obj.Body?.transformToString('utf8')) ?? '');

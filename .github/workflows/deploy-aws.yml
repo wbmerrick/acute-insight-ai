@@ -30,7 +30,6 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
     runs-on: ubuntu-latest
-    environment: production
     env:
       AWS_REGION: ${{ vars.AWS_REGION || 'us-east-2' }}
     steps:

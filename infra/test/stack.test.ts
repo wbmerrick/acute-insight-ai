@@ -142,7 +142,14 @@ describe('jobs, audit, options', () => {
     synth({ guardDuty: false }).resourceCountIs('AWS::GuardDuty::Detector', 0);
   });
   it('NAT instance by default, managed gateway on request', () => {
-    synth().resourceCountIs('AWS::EC2::NatGateway', 0);
+    const t = synth();
+    t.resourceCountIs('AWS::EC2::NatGateway', 0);
+    // The NAT instance must accept traffic from inside the VPC (and only from there), or private functions can't reach AWS APIs.
+    const natSgs = Object.values(t.findResources('AWS::EC2::SecurityGroup')).filter((g) => JSON.stringify(g).includes('NatSecurityGroup') || JSON.stringify(g).toLowerCase().includes('nat'));
+    expect(natSgs.length).toBeGreaterThan(0);
+    const ingress = natSgs.flatMap((g) => ((g as { Properties: { SecurityGroupIngress?: { CidrIp?: unknown; IpProtocol: string }[] } }).Properties.SecurityGroupIngress ?? []));
+    expect(ingress.some((r) => r.IpProtocol === '-1' && JSON.stringify(r.CidrIp).includes('CidrBlock'))).toBe(true);
+    expect(JSON.stringify(ingress)).not.toContain('0.0.0.0/0');
     synth({ natGateway: true }).resourceCountIs('AWS::EC2::NatGateway', 1);
   });
   it('Bedrock and SES permissions only when configured', () => {

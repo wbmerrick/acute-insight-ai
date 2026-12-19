@@ -46,7 +46,8 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                # Only the main branch can deploy — a pull request or fork cannot.
+                # Only the main branch can deploy — a pull request or fork cannot. (The workflows must not
+                # set a GitHub `environment:`; that changes this subject to repo:…:environment:<name>.)
                 token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepo}:ref:refs/heads/main
       Policies:
         - PolicyName: deploy

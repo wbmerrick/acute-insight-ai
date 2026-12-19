@@ -82,16 +82,17 @@ export class AcuteInsightStack extends Stack {
     const siteUrl = props.domainName ? `https://${props.domainName}` : undefined;
 
     // ─── Network ────────────────────────────────────────────────────────────
+    const natInstance = props.natGateway
+      ? undefined
+      : ec2.NatProvider.instanceV2({
+          instanceType: ec2.InstanceType.of(ec2.InstanceClass.T4G, ec2.InstanceSize.NANO),
+          machineImage: ec2.MachineImage.latestAmazonLinux2023({ cpuType: ec2.AmazonLinuxCpuType.ARM_64 }),
+          defaultAllowedTraffic: ec2.NatTrafficDirection.OUTBOUND_ONLY,
+        });
     const vpc = new ec2.Vpc(this, 'Vpc', {
       maxAzs: 2,
       natGateways: 1,
-      natGatewayProvider: props.natGateway
-        ? ec2.NatProvider.gateway()
-        : ec2.NatProvider.instanceV2({
-            instanceType: ec2.InstanceType.of(ec2.InstanceClass.T4G, ec2.InstanceSize.NANO),
-            machineImage: ec2.MachineImage.latestAmazonLinux2023({ cpuType: ec2.AmazonLinuxCpuType.ARM_64 }),
-            defaultAllowedTraffic: ec2.NatTrafficDirection.OUTBOUND_ONLY,
-          }),
+      natGatewayProvider: natInstance ?? ec2.NatProvider.gateway(),
       subnetConfiguration: [
         { name: 'public', subnetType: ec2.SubnetType.PUBLIC, cidrMask: 24 },
         { name: 'app', subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS, cidrMask: 24 },
@@ -99,6 +100,10 @@ export class AcuteInsightStack extends Stack {
       ],
       gatewayEndpoints: { S3: { service: ec2.GatewayVpcEndpointAwsService.S3 } },
     });
+    // OUTBOUND_ONLY closes the NAT instance to the internet; traffic it forwards for the
+    // private subnets must still be let in, or every call out (Secrets Manager, Bedrock,
+    // Stripe) times out. Only the VPC's own range, never the internet.
+    natInstance?.connections.allowFrom(ec2.Peer.ipv4(vpc.vpcCidrBlock), ec2.Port.allTraffic(), 'Forward traffic from the VPC');
     const fnSg = new ec2.SecurityGroup(this, 'FunctionSg', { vpc, description: 'Acute Insight Lambda functions', allowAllOutbound: true });
     const dbSg = new ec2.SecurityGroup(this, 'DatabaseSg', { vpc, description: 'Acute Insight database', allowAllOutbound: false });
     dbSg.addIngressRule(fnSg, ec2.Port.tcp(5432), 'Lambda functions only');
