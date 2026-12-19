@@ -105,7 +105,7 @@ describe('edge', () => {
     expect(new Set(cfg.CacheBehaviors.map((b) => b.CachePolicyId)).size).toBe(1); // all CACHING_DISABLED
     expect(cfg.Origins.some((o) => o.OriginCustomHeaders?.some((h) => h.HeaderName === 'x-origin-verify'))).toBe(true);
   });
-  it('sends the same security headers as vercel.json', () => {
+  it('sends the security headers (CSP, frame-deny, HSTS)', () => {
     synth().hasResourceProperties('AWS::CloudFront::ResponseHeadersPolicy', {
       ResponseHeadersPolicyConfig: {
         SecurityHeadersConfig: Match.objectLike({
@@ -115,6 +115,11 @@ describe('edge', () => {
         }),
       },
     });
+  });
+  it('the API can speak through Polly and has it switched on', () => {
+    const t = synth();
+    t.hasResourceProperties('AWS::IAM::Policy', { PolicyDocument: { Statement: Match.arrayWith([Match.objectLike({ Action: 'polly:SynthesizeSpeech' })]) } });
+    t.hasResourceProperties('AWS::Lambda::Function', { Environment: { Variables: Match.objectLike({ LAMBDA_ROLE: 'api', SERVER_TTS: 'polly' }) } });
   });
   it('a custom domain requires a certificate', () => {
     expect(() => synth({ domainName: 'acuteinsight.ai' })).toThrow(/certificateArn/);

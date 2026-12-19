@@ -1,7 +1,7 @@
 /**
  * Transactional email. Two transports, chosen by env; off until one is configured
  * (then every send is logged by recipient hash, never body):
- *   Resend      RESEND_API_KEY + EMAIL_FROM            (Vercel deploys)
+ *   Resend      RESEND_API_KEY + EMAIL_FROM            (optional alternative)
  *   Amazon SES  EMAIL_PROVIDER=ses + EMAIL_FROM         (AWS deploys; HIPAA-eligible, IAM role, no key)
  * Templates are PHI-free: a name and a link, nothing about health.
  */

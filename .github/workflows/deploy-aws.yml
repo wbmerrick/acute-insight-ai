@@ -65,6 +65,7 @@ jobs:
           add bedrockSummaryModel "${{ vars.AWS_BEDROCK_SUMMARY_MODEL }}"
           add natGateway "${{ vars.AWS_NAT_GATEWAY }}"
           add multiAz "${{ vars.AWS_MULTI_AZ }}"
+          add gitSha "${{ github.sha }}"
           npx cdk deploy AcuteInsight --require-approval never --outputs-file outputs.json "${ARGS[@]}"
       - name: Run admin task
         if: inputs.task != 'none'

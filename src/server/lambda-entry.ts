@@ -1,6 +1,6 @@
 /**
  * AWS Lambda entry. `npm run build:lambda` bundles this into dist/lambda/index.mjs;
- * infra/ deploys it behind API Gateway + CloudFront. (Vercel keeps using vercel-entry.ts.)
+ * infra/ deploys it behind API Gateway + CloudFront.
  *
  * Cold start: secrets are read from Secrets Manager into process.env BEFORE the
  * app is imported, so every module sees a complete environment.

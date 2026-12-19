@@ -245,7 +245,7 @@ npm run build
 
 ### Deploy options:
 
-- **Vercel/Netlify** - Frontend deployment
+- **AWS** - Production (see AWS.md)
 - **Railway/Render** - Full-stack deployment
 - **Docker** - Containerized deployment
 

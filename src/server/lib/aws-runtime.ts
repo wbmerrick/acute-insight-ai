@@ -8,7 +8,7 @@
  *                                                          invoked directly with IAM — never reachable over HTTP
  */
 
-/** The hourly jobs, and the only paths a cron event may hit. Mirrors vercel.json crons. */
+/** The hourly jobs, and the only paths a cron event may hit. */
 export const CRON_PATHS = ['/api/dispatch/sweep', '/api/companion/run', '/api/practice/billing/sweep'] as const;
 export type CronPath = (typeof CRON_PATHS)[number];
 

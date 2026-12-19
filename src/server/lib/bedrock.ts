@@ -8,7 +8,7 @@
  * Credentials come from the Lambda's IAM role — there is no API key.
  *
  * The SDK is loaded lazily and marked external in both bundles: Lambda's Node
- * runtime ships it, and the Vercel bundle never reaches this code.
+ * runtime ships it.
  */
 export interface BedrockMessage {
   role: 'user' | 'assistant';

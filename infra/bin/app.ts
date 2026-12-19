@@ -25,6 +25,7 @@ new AcuteInsightStack(app, 'AcuteInsight', {
   bedrockChatModel: ctx('bedrockChatModel'),
   bedrockSummaryModel: ctx('bedrockSummaryModel'),
   alertEmail: ctx('alertEmail'),
+  gitSha: ctx('gitSha'),
   monthlyBudgetUsd: ctx('monthlyBudgetUsd') ? Number(ctx('monthlyBudgetUsd')) : undefined,
   guardDuty: flag('guardDuty', true),
   tags: { app: 'acute-insight', data: 'phi' },

@@ -8,7 +8,7 @@ import { sendSms, toE164, smsAvailable } from '../../../lib/sms.js';
 const EXPIRE_AFTER_DAYS = Number(process.env.CHECKIN_EXPIRE_DAYS ?? 7);
 
 /**
- * Hourly (Vercel cron, bearer CRON_SECRET): send due check-ins and expire stale ones.
+ * Hourly (EventBridge, via the Lambda cron path): send due check-ins and expire stale ones.
  * The text is PHI-free — it names a date, not a complaint.
  */
 export default async function handler(req: Request, res: Response) {

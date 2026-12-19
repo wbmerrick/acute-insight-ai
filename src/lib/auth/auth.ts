@@ -103,12 +103,6 @@ export function getAuth() {
           /* request.url unparsable — fall through */
         }
 
-        // This project's own Vercel preview/production deployments only — not every
-        // *.vercel.app site on the internet (anyone can deploy one).
-        if (originUrl.protocol === 'https:' && hostname.endsWith('.vercel.app') && /^acute-insight(-[a-z0-9-]+)?\.vercel\.app$/.test(hostname)) {
-          return [origin];
-        }
-
         // Trust localhost for development
         if (hostname === 'localhost' || hostname === '127.0.0.1') {
           return [origin];

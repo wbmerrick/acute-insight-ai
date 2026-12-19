@@ -303,8 +303,8 @@ const app = express();
 app.set("trust proxy", true);
 
 // API responses can carry PHI: never cache them anywhere (browser, proxy, CDN).
-// Vercel's edge adds the site-wide security headers from vercel.json; this keeps
-// the no-store guarantee when the server runs outside Vercel (local, tests).
+// CloudFront adds the site-wide security headers; this keeps the no-store
+// guarantee when the server runs without it (local, tests).
 app.use("/api", (_req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");

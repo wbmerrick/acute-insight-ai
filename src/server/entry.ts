@@ -2,8 +2,8 @@
  * Standalone server entry (Vite SSR build / `node dist/entry.js`).
  *
  * The Express app itself — API routes, robots/sitemap/llms handlers, error
- * middleware — lives in ./app.ts so other entry points (the Vercel serverless
- * function in /api) can use it without pulling in the SSR/static-serving
+ * middleware — lives in ./app.ts so other entry points (the AWS Lambda handler,
+ * lambda-entry.ts) can use it without pulling in the SSR/static-serving
  * machinery below, whose dynamic import of ../entry-server drags the whole
  * page graph (and its Vite-only virtual modules) into the bundle.
  */
@@ -30,8 +30,8 @@ import { isSystemHost } from "./seo-host";
 export * from "./app";
 
 // Optional chaining: under Vite this is statically true in prod builds; under
-// other bundlers (e.g. Vercel's node builder for the API function, where the
-// frontend is served by the CDN instead) import.meta.env is undefined and the
+// other bundlers (e.g. the esbuild Lambda bundle, where the frontend is
+// served by CloudFront instead) import.meta.env is undefined and the
 // whole SSR/static/listen block is skipped — the exported app serves /api only.
 if (import.meta.env?.PROD) {
 	const __dirname = dirname(fileURLToPath(import.meta.url));

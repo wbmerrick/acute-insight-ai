@@ -29,4 +29,4 @@ Independent clinics license Acute Insight and pay **per completed intake**.
 1. Apply `drizzle/0005_multi_tenant_practices.sql`, then re-run `db/roles-and-rls.sql`.
 2. `npm run demo:seed` against production.
 3. Stripe: meter + usage price → `STRIPE_INTAKE_PRICE_ID`; enable Customer Portal; webhook already points at `/api/stripe/webhook` (add `customer.subscription.deleted`).
-4. Before a clinic sends real patients: Vercel Pro, BAAs (Vercel, Supabase, Anthropic, Twilio/Resend as used), and a BAA between Acute Insight and the clinic.
+4. Before a clinic sends real patients: the AWS BAA (covers hosting, database, Bedrock, SES and Polly), a BAA with Twilio if texting is on, and a BAA between Acute Insight and the clinic.

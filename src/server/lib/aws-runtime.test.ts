@@ -10,7 +10,7 @@ describe('event routing', () => {
     expect(isCronEvent({ version: '2.0', rawPath: '/api/health' })).toBe(false);
     expect(isTaskEvent(null)).toBe(false);
   });
-  it('cron paths are an allowlist mirroring the Vercel crons', () => {
+  it('cron paths are an allowlist', () => {
     expect(CRON_PATHS).toEqual(['/api/dispatch/sweep', '/api/companion/run', '/api/practice/billing/sweep']);
     expect(isCronPath('/api/patient/delete')).toBe(false);
   });
@@ -81,7 +81,7 @@ describe('bedrock', () => {
 });
 
 describe('email transport', () => {
-  it('chooses SES on AWS, Resend on Vercel, nothing without a sender', () => {
+  it('chooses SES on AWS, Resend when configured, nothing without a sender', () => {
     expect(emailTransport({ EMAIL_PROVIDER: 'ses', EMAIL_FROM: 'a@b.c' })).toBe('ses');
     expect(emailTransport({ RESEND_API_KEY: 'k', EMAIL_FROM: 'a@b.c' })).toBe('resend');
     expect(emailTransport({ EMAIL_PROVIDER: 'ses' })).toBeNull();

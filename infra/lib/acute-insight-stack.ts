@@ -52,6 +52,8 @@ export interface AcuteInsightProps extends StackProps {
   /** Bedrock model / inference-profile ids. Both set → Claude runs through Bedrock. */
   bedrockChatModel?: string;
   bedrockSummaryModel?: string;
+  /** Commit being deployed; shown by /api/health. */
+  gitSha?: string;
   /** Gets the monthly budget warning and error alarms. */
   alertEmail?: string;
   monthlyBudgetUsd?: number;
@@ -62,11 +64,11 @@ export interface AcuteInsightProps extends StackProps {
   siteDir?: string;
 }
 
-/** Content-Security-Policy and friends — the same headers vercel.json sets today. */
+/** Content-Security-Policy and friends, set on every response by CloudFront. */
 export const CSP =
   "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; frame-ancestors 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests";
 
-/** The hourly jobs (mirrors vercel.json crons and src/server/lib/aws-runtime.ts CRON_PATHS). */
+/** The hourly jobs (mirrors src/server/lib/aws-runtime.ts CRON_PATHS). */
 export const CRONS = [
   { id: 'DispatchSweep', path: '/api/dispatch/sweep', minute: '0' },
   { id: 'CompanionRun', path: '/api/companion/run', minute: '30' },
@@ -145,7 +147,7 @@ export class AcuteInsightStack extends Stack {
     // BETTER_AUTH_SECRET is generated. Any KEY set here reaches the app as process.env.KEY.
     const appSecret = new secretsmanager.Secret(this, 'AppSecret', {
       secretName: 'acute-insight/app',
-      description: 'Acute Insight app settings — fill in the empty values from the Vercel environment',
+      description: 'Acute Insight app settings — fill in the empty values (Stripe, Twilio, Google sign-in)',
       generateSecretString: {
         secretStringTemplate: JSON.stringify({
           STRIPE_SECRET_KEY: '',
@@ -216,6 +218,8 @@ export class AcuteInsightStack extends Stack {
         APP_SECRET_ARN: appSecret.secretArn,
         ORIGIN_VERIFY: originVerify.secretValue.unsafeUnwrap(),
         TRUST_X_REAL_IP: 'true',
+        SERVER_TTS: 'polly',
+        ...(props.gitSha ? { GIT_SHA: props.gitSha } : {}),
         ...(siteUrl ? { PUBLIC_BASE_URL: siteUrl, BETTER_AUTH_URL: siteUrl } : {}),
         ...(bedrockOn ? { AI_PROVIDER: 'bedrock', BEDROCK_CHAT_MODEL: props.bedrockChatModel!, BEDROCK_SUMMARY_MODEL: props.bedrockSummaryModel! } : {}),
         ...(props.emailFrom ? { EMAIL_PROVIDER: 'ses', EMAIL_FROM: props.emailFrom } : {}),
@@ -245,6 +249,8 @@ export class AcuteInsightStack extends Stack {
     appSecret.grantRead(ops);
     opsBucket.grantRead(ops);
 
+    // Ace's spoken replies (Amazon Polly — HIPAA-eligible, under the AWS BAA).
+    api.addToRolePolicy(new iam.PolicyStatement({ actions: ['polly:SynthesizeSpeech'], resources: ['*'] }));
     if (bedrockOn) {
       api.addToRolePolicy(
         new iam.PolicyStatement({
@@ -286,7 +292,7 @@ export class AcuteInsightStack extends Stack {
       ),
     });
     const securityHeaders = new cloudfront.ResponseHeadersPolicy(this, 'SecurityHeaders', {
-      comment: 'Same security headers as vercel.json',
+      comment: 'Acute Insight security headers',
       securityHeadersBehavior: {
         contentSecurityPolicy: { contentSecurityPolicy: CSP, override: true },
         frameOptions: { frameOption: cloudfront.HeadersFrameOption.DENY, override: true },

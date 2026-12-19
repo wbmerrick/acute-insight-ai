@@ -2,7 +2,8 @@
 
 Everything that touches patient data runs in one AWS account covered by the AWS BAA.
 The app code is unchanged in spirit: the same Express API and React site, packaged for Lambda + CloudFront,
-with Claude through Amazon Bedrock and email through Amazon SES. Vercel keeps working until DNS moves.
+with Claude through Amazon Bedrock, email through Amazon SES and Ace's voice through Amazon Polly.
+AWS is the only hosting; Vercel is no longer used.
 
 ```
 Browser ─► CloudFront ─┬─► S3 (React site)
@@ -57,7 +58,7 @@ About 20 minutes the first time (the database takes longest). The run's summary 
 Confirm the alert-subscription email AWS sends you.
 
 **6. Settings** — Secrets Manager → `acute-insight/app` → Retrieve → Edit. Fill in the empty values
-(Stripe, Twilio, Google sign-in); any other Vercel environment variable can be added here as a new key.
+(Stripe, Twilio, Google sign-in); any other setting from `env.example` can be added here as a new key.
 Keep the generated `BETTER_AUTH_SECRET` — this is a fresh start, so there is no old value to match.
 New settings apply as the function restarts (within the hour); to apply now, Lambda → the `Api`
 function → Configuration → Environment variables → Edit → Save.
@@ -82,7 +83,7 @@ console add the three DKIM CNAME records it shows to GoDaddy DNS, and request pr
   create a hosted zone for acuteinsight.ai, recreate the records, add ALIAS records for `acuteinsight.ai`
   and `www` → the CloudFront domain from the deploy summary, then change the nameservers at GoDaddy.
 - Stripe and Twilio webhooks keep the same `https://acuteinsight.ai/...` addresses — nothing to change.
-- Watch the uptime check for 48 hours, then delete the Vercel project. The Supabase project can be deleted any time.
+- Watch the uptime check for 48 hours. The old Vercel and Supabase projects can be deleted any time.
 
 ## Admin tasks (ops function)
 
@@ -105,10 +106,10 @@ Run from Actions → Deploy to AWS (task input), or Lambda console → `Ops` →
 - Two functions, least privilege: `api` logs in as the restricted `acute_app` role and cannot read the owner password; `ops` holds the owner password and has no web address.
 - Every `/api` request must carry a secret header that only CloudFront adds — calling the API Gateway address directly is refused.
 - CloudTrail audit trail (multi-region, validated, kept 6 years), GuardDuty threat detection, budget + error alarms.
-- Same security headers as `vercel.json` (CSP, HSTS, frame-deny), set by CloudFront.
+- Security headers (CSP, HSTS, frame-deny) on every response, set by CloudFront.
 
-## Differences from Vercel to know about
+## Things to know
 
 - **Ace's replies arrive whole, not word by word.** API Gateway buffers responses, so the typing effect is lost; the content is the same. Lambda response streaming can bring it back later.
 - **Cold starts:** the first request after a quiet spell takes 1–2 s longer.
-- `npm run build:api` (Vercel bundle) and `npm run build:lambda` (AWS bundle) both stay; CI checks both paths.
+- `npm run build:lambda` builds the AWS bundle; the deploy workflow runs it, so nothing is committed.
