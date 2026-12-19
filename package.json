@@ -25,7 +25,8 @@
     "db:push": "drizzle-kit push",
     "db:check": "drizzle-kit check",
     "e2e": "node scripts/e2e/run.mjs",
-    "demo:seed": "tsx scripts/seed-demo.ts"
+    "demo:seed": "tsx scripts/seed-demo.ts",
+    "build:lambda": "node scripts/build-lambda.mjs"
   },
   "dependencies": {
     "@dr.pogodin/react-helmet": "~3.1.1",
@@ -92,6 +93,7 @@
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.0",
     "rrweb-snapshot": "^2.0.0-alpha.18",
+    "serverless-http": "^3.2.0",
     "sonner": "^2.0.7",
     "tailwind-merge": "^2.6.1",
     "vaul": "^1.1.2",
@@ -99,6 +101,10 @@
     "zustand": "^5.0.2"
   },
   "devDependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1194.0",
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@aws-sdk/client-secrets-manager": "^3.1194.0",
+    "@aws-sdk/client-sesv2": "^3.1194.0",
     "@babel/core": "^7.29.6",
     "@babel/generator": "^7.29.1",
     "@babel/parser": "^7.29.3",
@@ -109,6 +115,7 @@
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.5.2",
+    "@types/aws-lambda": "^8.10.165",
     "@types/babel__core": "^7.20.5",
     "@types/express": "^5.0.3",
     "@types/node": "^22.10.2",

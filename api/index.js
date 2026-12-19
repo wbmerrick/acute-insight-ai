@@ -24,11 +24,11 @@ var __esm = (fn, res, err) => function __init() {
     throw err = [e], e;
   }
 };
-var __commonJS = (cb, mod) => function __require2() {
+var __commonJS = (cb, mod2) => function __require2() {
   try {
-    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+    return mod2 || (0, cb[__getOwnPropNames(cb)[0]])((mod2 = { exports: {} }).exports, mod2), mod2.exports;
   } catch (e) {
-    throw mod = 0, e;
+    throw mod2 = 0, e;
   }
 };
 var __export = (target, all) => {
@@ -43,13 +43,13 @@ var __copyProps = (to, from, except2, desc2) => {
   }
   return to;
 };
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+var __toESM = (mod2, isNodeMode, target) => (target = mod2 != null ? __create(__getProtoOf(mod2)) : {}, __copyProps(
   // If the importer is in node compatibility mode or this is not an ESM
   // file that has been converted to a CommonJS file using a Babel-
   // compatible transform (i.e. "__esModule" has not been set), then set
   // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-  mod
+  isNodeMode || !mod2 || !mod2.__esModule ? __defProp(target, "default", { value: mod2, enumerable: true }) : target,
+  mod2
 ));
 
 // node_modules/ms/index.js
@@ -19085,11 +19085,11 @@ var require_view = __commonJS({
         fileName += this.ext;
       }
       if (!opts.engines[this.ext]) {
-        var mod = this.ext.slice(1);
-        debug('require "%s"', mod);
-        var fn = __require(mod).__express;
+        var mod2 = this.ext.slice(1);
+        debug('require "%s"', mod2);
+        var fn = __require(mod2).__express;
         if (typeof fn !== "function") {
-          throw new Error('Module "' + mod + '" does not provide a view engine.');
+          throw new Error('Module "' + mod2 + '" does not provide a view engine.');
         }
         opts.engines[this.ext] = fn;
       }
@@ -26637,8 +26637,8 @@ var init_esm2 = __esm({
 
 // node_modules/better-auth/node_modules/@better-auth/core/dist/instrumentation/api.mjs
 function getOpenTelemetryAPI() {
-  if (!openTelemetryAPIPromise) openTelemetryAPIPromise = Promise.resolve().then(() => (init_esm2(), esm_exports)).then((mod) => {
-    openTelemetryAPI = mod;
+  if (!openTelemetryAPIPromise) openTelemetryAPIPromise = Promise.resolve().then(() => (init_esm2(), esm_exports)).then((mod2) => {
+    openTelemetryAPI = mod2;
   }).catch(() => void 0);
   return openTelemetryAPI ?? noopOpenTelemetryAPI;
 }
@@ -45993,19 +45993,19 @@ var init_postgres_driver = __esm({
         this.#pool = isFunction2(this.#config.pool) ? await this.#config.pool(options) : this.#config.pool;
       }
       async acquireConnection(options) {
-        const client = await this.#pool.connect();
+        const client2 = await this.#pool.connect();
         if (!this.#pool) {
-          client.release();
+          client2.release();
           throw new Error("driver has already been destroyed");
         }
-        let connection = this.#connections.get(client);
+        let connection = this.#connections.get(client2);
         if (!connection) {
-          connection = new PostgresConnection(client, {
+          connection = new PostgresConnection(client2, {
             controlClient: this.#config.controlClient || this.#pool.Client,
             cursor: this.#config.cursor ?? null,
             poolOptions: this.#pool.options
           });
-          this.#connections.set(client, connection);
+          this.#connections.set(client2, connection);
           if (this.#config.onCreateConnection) {
             await this.#config.onCreateConnection(connection, options);
           }
@@ -46059,8 +46059,8 @@ var init_postgres_driver = __esm({
       #options;
       #queryId;
       #pid;
-      constructor(client, options) {
-        this.#client = client;
+      constructor(client2, options) {
+        this.#client = client2;
         this.#options = options;
       }
       async cancelQuery(controlConnectionProvider) {
@@ -52312,8 +52312,8 @@ var require_client = __commonJS({
         }
         return data;
       }
-      cancel(client, query) {
-        if (client.activeQuery === query) {
+      cancel(client2, query) {
+        if (client2.activeQuery === query) {
           const con = this.connection;
           if (this.host && this.host.indexOf("/") === 0) {
             con.connect(this.host + "/.s.PGSQL." + this.port);
@@ -52321,11 +52321,11 @@ var require_client = __commonJS({
             con.connect(this.port, this.host);
           }
           con.on("connect", function() {
-            con.cancel(client.processID, client.secretKey);
+            con.cancel(client2.processID, client2.secretKey);
           });
-        } else if (client._queryQueue.indexOf(query) !== -1) {
-          client._queryQueue.splice(client._queryQueue.indexOf(query), 1);
-        } else if (client._sentQueryQueue.indexOf(query) !== -1) {
+        } else if (client2._queryQueue.indexOf(query) !== -1) {
+          client2._queryQueue.splice(client2._queryQueue.indexOf(query), 1);
+        } else if (client2._sentQueryQueue.indexOf(query) !== -1) {
           query.callback = () => {
           };
         }
@@ -52540,8 +52540,8 @@ var require_pg_pool = __commonJS({
       return i === -1 ? void 0 : list.splice(i, 1)[0];
     };
     var IdleItem = class {
-      constructor(client, idleListener, timeoutId) {
-        this.client = client;
+      constructor(client2, idleListener, timeoutId) {
+        this.client = client2;
         this.idleListener = idleListener;
         this.timeoutId = timeoutId;
       }
@@ -52560,8 +52560,8 @@ var require_pg_pool = __commonJS({
       }
       let rej;
       let res;
-      const cb = function(err, client) {
-        err ? rej(err) : res(client);
+      const cb = function(err, client2) {
+        err ? rej(err) : res(client2);
       };
       const result = new Promise2(function(resolve, reject) {
         res = resolve;
@@ -52572,15 +52572,15 @@ var require_pg_pool = __commonJS({
       });
       return { callback: cb, result };
     }
-    function makeIdleListener(pool, client) {
+    function makeIdleListener(pool, client2) {
       return function idleListener(err) {
-        err.client = client;
-        client.removeListener("error", idleListener);
-        client.on("error", () => {
+        err.client = client2;
+        client2.removeListener("error", idleListener);
+        client2.on("error", () => {
           pool.log("additional client error after disconnection due to error", err);
         });
-        pool._remove(client);
-        pool.emit("error", err, client);
+        pool._remove(client2);
+        pool.emit("error", err, client2);
       };
     }
     var Pool3 = class extends EventEmitter {
@@ -52663,25 +52663,25 @@ var require_pg_pool = __commonJS({
         if (this._idle.length) {
           const idleItem = this._idle.pop();
           clearTimeout(idleItem.timeoutId);
-          const client = idleItem.client;
-          client.ref && client.ref();
+          const client2 = idleItem.client;
+          client2.ref && client2.ref();
           const idleListener = idleItem.idleListener;
-          return this._acquireClient(client, pendingItem, idleListener, false);
+          return this._acquireClient(client2, pendingItem, idleListener, false);
         }
         if (!this._isFull()) {
           return this.newClient(pendingItem);
         }
         throw new Error("unexpected condition");
       }
-      _remove(client, callback) {
-        const removed = removeWhere(this._idle, (item) => item.client === client);
+      _remove(client2, callback) {
+        const removed = removeWhere(this._idle, (item) => item.client === client2);
         if (removed !== void 0) {
           clearTimeout(removed.timeoutId);
         }
-        this._clients = this._clients.filter((c) => c !== client);
+        this._clients = this._clients.filter((c) => c !== client2);
         const context2 = this;
-        client.end(() => {
-          context2.emit("remove", client);
+        client2.end(() => {
+          context2.emit("remove", client2);
           if (typeof callback === "function") {
             callback();
           }
@@ -52722,34 +52722,34 @@ var require_pg_pool = __commonJS({
         return result;
       }
       newClient(pendingItem) {
-        const client = new this.Client(this.options);
-        this._clients.push(client);
-        const idleListener = makeIdleListener(this, client);
+        const client2 = new this.Client(this.options);
+        this._clients.push(client2);
+        const idleListener = makeIdleListener(this, client2);
         this.log("checking client timeout");
         let tid;
         let timeoutHit = false;
         if (this.options.connectionTimeoutMillis) {
           tid = setTimeout(() => {
-            if (client.connection) {
+            if (client2.connection) {
               this.log("ending client due to timeout");
               timeoutHit = true;
-              client.connection.stream.destroy();
-            } else if (!client.isConnected()) {
+              client2.connection.stream.destroy();
+            } else if (!client2.isConnected()) {
               this.log("ending client due to timeout");
               timeoutHit = true;
-              client.end();
+              client2.end();
             }
           }, this.options.connectionTimeoutMillis);
         }
         this.log("connecting new client");
-        client.connect((err) => {
+        client2.connect((err) => {
           if (tid) {
             clearTimeout(tid);
           }
-          client.on("error", idleListener);
+          client2.on("error", idleListener);
           if (err) {
             this.log("client failed to connect", err);
-            this._clients = this._clients.filter((c) => c !== client);
+            this._clients = this._clients.filter((c) => c !== client2);
             if (timeoutHit) {
               err = new Error("Connection terminated due to connection timeout", { cause: err });
             }
@@ -52760,13 +52760,13 @@ var require_pg_pool = __commonJS({
           } else {
             this.log("new client connected");
             if (this.options.onConnect) {
-              this._promiseTry(() => this.options.onConnect(client)).then(
+              this._promiseTry(() => this.options.onConnect(client2)).then(
                 () => {
-                  this._afterConnect(client, pendingItem, idleListener);
+                  this._afterConnect(client2, pendingItem, idleListener);
                 },
                 (hookErr) => {
-                  this._clients = this._clients.filter((c) => c !== client);
-                  client.end(() => {
+                  this._clients = this._clients.filter((c) => c !== client2);
+                  client2.end(() => {
                     this._pulseQueue();
                     if (!pendingItem.timedOut) {
                       pendingItem.callback(hookErr, void 0, NOOP);
@@ -52776,93 +52776,93 @@ var require_pg_pool = __commonJS({
               );
               return;
             }
-            return this._afterConnect(client, pendingItem, idleListener);
+            return this._afterConnect(client2, pendingItem, idleListener);
           }
         });
       }
-      _afterConnect(client, pendingItem, idleListener) {
+      _afterConnect(client2, pendingItem, idleListener) {
         if (this.options.maxLifetimeSeconds !== 0) {
           const maxLifetimeTimeout = setTimeout(() => {
             this.log("ending client due to expired lifetime");
-            this._expired.add(client);
-            const idleIndex = this._idle.findIndex((idleItem) => idleItem.client === client);
+            this._expired.add(client2);
+            const idleIndex = this._idle.findIndex((idleItem) => idleItem.client === client2);
             if (idleIndex !== -1) {
               this._acquireClient(
-                client,
-                new PendingItem((err, client2, clientRelease) => clientRelease()),
+                client2,
+                new PendingItem((err, client3, clientRelease) => clientRelease()),
                 idleListener,
                 false
               );
             }
           }, this.options.maxLifetimeSeconds * 1e3);
           maxLifetimeTimeout.unref();
-          client.once("end", () => clearTimeout(maxLifetimeTimeout));
+          client2.once("end", () => clearTimeout(maxLifetimeTimeout));
         }
-        return this._acquireClient(client, pendingItem, idleListener, true);
+        return this._acquireClient(client2, pendingItem, idleListener, true);
       }
       // acquire a client for a pending work item
-      _acquireClient(client, pendingItem, idleListener, isNew) {
+      _acquireClient(client2, pendingItem, idleListener, isNew) {
         if (isNew) {
-          this.emit("connect", client);
+          this.emit("connect", client2);
         }
-        this.emit("acquire", client);
-        client.release = this._releaseOnce(client, idleListener);
-        client.removeListener("error", idleListener);
+        this.emit("acquire", client2);
+        client2.release = this._releaseOnce(client2, idleListener);
+        client2.removeListener("error", idleListener);
         if (!pendingItem.timedOut) {
           if (isNew && this.options.verify) {
-            this.options.verify(client, (err) => {
+            this.options.verify(client2, (err) => {
               if (err) {
-                client.release(err);
+                client2.release(err);
                 return pendingItem.callback(err, void 0, NOOP);
               }
-              pendingItem.callback(void 0, client, client.release);
+              pendingItem.callback(void 0, client2, client2.release);
             });
           } else {
-            pendingItem.callback(void 0, client, client.release);
+            pendingItem.callback(void 0, client2, client2.release);
           }
         } else {
           if (isNew && this.options.verify) {
-            this.options.verify(client, client.release);
+            this.options.verify(client2, client2.release);
           } else {
-            client.release();
+            client2.release();
           }
         }
       }
       // returns a function that wraps _release and throws if called more than once
-      _releaseOnce(client, idleListener) {
+      _releaseOnce(client2, idleListener) {
         let released = false;
         return (err) => {
           if (released) {
             throwOnDoubleRelease();
           }
           released = true;
-          this._release(client, idleListener, err);
+          this._release(client2, idleListener, err);
         };
       }
       // release a client back to the poll, include an error
       // to remove it from the pool
-      _release(client, idleListener, err) {
-        client.on("error", idleListener);
-        client._poolUseCount = (client._poolUseCount || 0) + 1;
-        this.emit("release", err, client);
-        if (err || this.ending || !client._queryable || client._ending || client._poolUseCount >= this.options.maxUses) {
-          if (client._poolUseCount >= this.options.maxUses) {
+      _release(client2, idleListener, err) {
+        client2.on("error", idleListener);
+        client2._poolUseCount = (client2._poolUseCount || 0) + 1;
+        this.emit("release", err, client2);
+        if (err || this.ending || !client2._queryable || client2._ending || client2._poolUseCount >= this.options.maxUses) {
+          if (client2._poolUseCount >= this.options.maxUses) {
             this.log("remove expended client");
           }
-          return this._remove(client, this._pulseQueue.bind(this));
+          return this._remove(client2, this._pulseQueue.bind(this));
         }
-        const isExpired = this._expired.has(client);
+        const isExpired = this._expired.has(client2);
         if (isExpired) {
           this.log("remove expired client");
-          this._expired.delete(client);
-          return this._remove(client, this._pulseQueue.bind(this));
+          this._expired.delete(client2);
+          return this._remove(client2, this._pulseQueue.bind(this));
         }
         let tid;
         if (this.options.idleTimeoutMillis && this._isAboveMin()) {
           tid = setTimeout(() => {
             if (this._isAboveMin()) {
               this.log("remove idle client");
-              this._remove(client, this._pulseQueue.bind(this));
+              this._remove(client2, this._pulseQueue.bind(this));
             }
           }, this.options.idleTimeoutMillis);
           if (this.options.allowExitOnIdle) {
@@ -52870,9 +52870,9 @@ var require_pg_pool = __commonJS({
           }
         }
         if (this.options.allowExitOnIdle) {
-          client.unref();
+          client2.unref();
         }
-        this._idle.push(new IdleItem(client, idleListener, tid));
+        this._idle.push(new IdleItem(client2, idleListener, tid));
         this._pulseQueue();
       }
       query(text2, values, cb) {
@@ -52889,7 +52889,7 @@ var require_pg_pool = __commonJS({
         }
         const response = promisify(this.Promise, cb);
         cb = response.callback;
-        this.connect((err, client) => {
+        this.connect((err, client2) => {
           if (err) {
             return cb(err);
           }
@@ -52899,27 +52899,27 @@ var require_pg_pool = __commonJS({
               return;
             }
             clientReleased = true;
-            client.release(err2);
+            client2.release(err2);
             cb(err2);
           };
-          client.once("error", onError);
+          client2.once("error", onError);
           this.log("dispatching query");
           try {
-            client.query(text2, values, (err2, res) => {
+            client2.query(text2, values, (err2, res) => {
               this.log("query dispatched");
-              client.removeListener("error", onError);
+              client2.removeListener("error", onError);
               if (clientReleased) {
                 return;
               }
               clientReleased = true;
-              client.release(err2);
+              client2.release(err2);
               if (err2) {
                 return cb(err2);
               }
               return cb(void 0, res);
             });
           } catch (err2) {
-            client.release(err2);
+            client2.release(err2);
             return cb(err2);
           }
         });
@@ -52944,7 +52944,7 @@ var require_pg_pool = __commonJS({
         return this._idle.length;
       }
       get expiredCount() {
-        return this._clients.reduce((acc, client) => acc + (this._expired.has(client) ? 1 : 0), 0);
+        return this._clients.reduce((acc, client2) => acc + (this._expired.has(client2) ? 1 : 0), 0);
       }
       get totalCount() {
         return this._clients.length;
@@ -53027,13 +53027,13 @@ var require_query2 = __commonJS({
       );
       return this._promise;
     };
-    NativeQuery.prototype.submit = function(client) {
+    NativeQuery.prototype.submit = function(client2) {
       this.state = "running";
       const self2 = this;
-      this.native = client.native;
-      client.native.arrayMode = this._arrayMode;
+      this.native = client2.native;
+      client2.native.arrayMode = this._arrayMode;
       let after = function(err, rows, results) {
-        client.native.arrayMode = false;
+        client2.native.arrayMode = false;
         setImmediate(function() {
           self2.emit("_done");
         });
@@ -53069,16 +53069,16 @@ var require_query2 = __commonJS({
           console.error("This can cause conflicts and silent errors executing queries");
         }
         const values = (this.values || []).map(utils.prepareValue);
-        if (client.namedQueries[this.name] !== void 0) {
-          if (this.text && client.namedQueries[this.name] !== this.text) {
+        if (client2.namedQueries[this.name] !== void 0) {
+          if (this.text && client2.namedQueries[this.name] !== this.text) {
             const err = new Error(`Prepared statements must be unique - '${this.name}' was used for a different statement`);
             return after(err);
           }
-          return client.native.execute(this.name, values, after);
+          return client2.native.execute(this.name, values, after);
         }
-        return client.native.prepare(this.name, this.text, values.length, function(err) {
+        return client2.native.prepare(this.name, this.text, values.length, function(err) {
           if (err) return after(err);
-          client.namedQueries[self2.name] = self2.text;
+          client2.namedQueries[self2.name] = self2.text;
           return self2.native.execute(self2.name, values, after);
         });
       } else if (this.values) {
@@ -53087,11 +53087,11 @@ var require_query2 = __commonJS({
           return after(err);
         }
         const vals = this.values.map(utils.prepareValue);
-        client.native.query(this.text, vals, after);
+        client2.native.query(this.text, vals, after);
       } else if (this.queryMode === "extended") {
-        client.native.query(this.text, [], after);
+        client2.native.query(this.text, [], after);
       } else {
-        client.native.query(this.text, after);
+        client2.native.query(this.text, after);
       }
     };
   }
@@ -64396,7 +64396,7 @@ var AsyncLocalStoragePromise = import(
   /* @vite-ignore */
   /* webpackIgnore: true */
   "node:async_hooks"
-).then((mod) => mod.AsyncLocalStorage).catch((err) => {
+).then((mod2) => mod2.AsyncLocalStorage).catch((err) => {
   if ("AsyncLocalStorage" in globalThis) return globalThis.AsyncLocalStorage;
   if (typeof window !== "undefined") return null;
   console.warn("[better-auth] Warning: AsyncLocalStorage is not available in this environment. Some features may not work as expected.");
@@ -64405,9 +64405,9 @@ var AsyncLocalStoragePromise = import(
   throw err;
 });
 async function getAsyncLocalStorage() {
-  const mod = await AsyncLocalStoragePromise;
-  if (mod === null) throw new Error("getAsyncLocalStorage is only available in server code");
-  else return mod;
+  const mod2 = await AsyncLocalStoragePromise;
+  if (mod2 === null) throw new Error("getAsyncLocalStorage is only available in server code");
+  else return mod2;
 }
 
 // node_modules/better-auth/node_modules/@better-auth/core/dist/context/endpoint-context.mjs
@@ -84292,9 +84292,9 @@ var PgTransaction = class extends PgDatabase {
 // node_modules/drizzle-orm/node-postgres/session.js
 var { Pool: Pool2, types: types2 } = esm_default2;
 var NodePgPreparedQuery = class extends PgPreparedQuery {
-  constructor(client, queryString, params, logger2, cache3, queryMetadata, cacheConfig, fields, name, _isResponseInArrayMode, customResultMapper) {
+  constructor(client2, queryString, params, logger2, cache3, queryMetadata, cacheConfig, fields, name, _isResponseInArrayMode, customResultMapper) {
     super({ sql: queryString, params }, cache3, queryMetadata, cacheConfig);
-    this.client = client;
+    this.client = client2;
     this.queryString = queryString;
     this.params = params;
     this.logger = logger2;
@@ -84384,7 +84384,7 @@ var NodePgPreparedQuery = class extends PgPreparedQuery {
     return tracer.startActiveSpan("drizzle.execute", async () => {
       const params = fillPlaceholders(this.params, placeholderValues);
       this.logger.logQuery(this.rawQueryConfig.text, params);
-      const { fields, rawQueryConfig: rawQuery, client, queryConfig: query, joinsNotNullableMap, customResultMapper } = this;
+      const { fields, rawQueryConfig: rawQuery, client: client2, queryConfig: query, joinsNotNullableMap, customResultMapper } = this;
       if (!fields && !customResultMapper) {
         return tracer.startActiveSpan("drizzle.driver.execute", async (span) => {
           span?.setAttributes({
@@ -84393,7 +84393,7 @@ var NodePgPreparedQuery = class extends PgPreparedQuery {
             "drizzle.query.params": JSON.stringify(params)
           });
           return this.queryWithCache(rawQuery.text, params, async () => {
-            return await client.query(rawQuery, params);
+            return await client2.query(rawQuery, params);
           });
         });
       }
@@ -84404,7 +84404,7 @@ var NodePgPreparedQuery = class extends PgPreparedQuery {
           "drizzle.query.params": JSON.stringify(params)
         });
         return this.queryWithCache(query.text, params, async () => {
-          return await client.query(query, params);
+          return await client2.query(query, params);
         });
       });
       return tracer.startActiveSpan("drizzle.mapResponse", () => {
@@ -84434,9 +84434,9 @@ var NodePgPreparedQuery = class extends PgPreparedQuery {
   }
 };
 var NodePgSession = class _NodePgSession extends PgSession {
-  constructor(client, dialect, schema3, options = {}) {
+  constructor(client2, dialect, schema3, options = {}) {
     super(dialect);
-    this.client = client;
+    this.client = client2;
     this.schema = schema3;
     this.options = options;
     this.logger = options.logger ?? new NoopLogger();
@@ -84507,8 +84507,8 @@ var NodePgTransaction = class _NodePgTransaction extends PgTransaction {
 
 // node_modules/drizzle-orm/node-postgres/driver.js
 var NodePgDriver = class {
-  constructor(client, dialect, options = {}) {
-    this.client = client;
+  constructor(client2, dialect, options = {}) {
+    this.client = client2;
     this.dialect = dialect;
     this.options = options;
   }
@@ -84523,7 +84523,7 @@ var NodePgDriver = class {
 var NodePgDatabase = class extends PgDatabase {
   static [entityKind] = "NodePgDatabase";
 };
-function construct(client, config3 = {}) {
+function construct(client2, config3 = {}) {
   const dialect = new PgDialect({ casing: config3.casing });
   let logger2;
   if (config3.logger === true) {
@@ -84543,10 +84543,10 @@ function construct(client, config3 = {}) {
       tableNamesMap: tablesConfig.tableNamesMap
     };
   }
-  const driver = new NodePgDriver(client, dialect, { logger: logger2, cache: config3.cache });
+  const driver = new NodePgDriver(client2, dialect, { logger: logger2, cache: config3.cache });
   const session2 = driver.createSession(schema3);
   const db2 = new NodePgDatabase(dialect, session2, schema3);
-  db2.$client = client;
+  db2.$client = client2;
   db2.$cache = config3.cache;
   if (db2.$cache) {
     db2.$cache["invalidate"] = config3.cache?.onMutate;
@@ -84561,8 +84561,8 @@ function drizzle(...params) {
     return construct(instance, params[1]);
   }
   if (isConfig(params[0])) {
-    const { connection, client, ...drizzleConfig } = params[0];
-    if (client) return construct(client, drizzleConfig);
+    const { connection, client: client2, ...drizzleConfig } = params[0];
+    if (client2) return construct(client2, drizzleConfig);
     const instance = typeof connection === "string" ? new esm_default2.Pool({
       connectionString: connection
     }) : new esm_default2.Pool(connection);
@@ -85022,30 +85022,51 @@ function getSecret(secretName) {
 
 // src/server/lib/email.ts
 import { createHash as createHash2 } from "node:crypto";
+function emailTransport(env3 = process.env) {
+  if (!env3.EMAIL_FROM) return null;
+  if (env3.EMAIL_PROVIDER === "ses") return "ses";
+  if (env3.RESEND_API_KEY) return "resend";
+  return null;
+}
 function emailAvailable() {
-  return !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+  return emailTransport() !== null;
 }
 var mask = (to) => createHash2("sha256").update(to.toLowerCase()).digest("hex").slice(0, 12);
+async function sendViaSes(to, subject, html2, text2) {
+  const { SESv2Client, SendEmailCommand } = await import("@aws-sdk/client-sesv2");
+  await new SESv2Client({}).send(
+    new SendEmailCommand({
+      FromEmailAddress: process.env.EMAIL_FROM,
+      Destination: { ToAddresses: [to] },
+      Content: { Simple: { Subject: { Data: subject }, Body: { Html: { Data: html2 }, Text: { Data: text2 } } } }
+    })
+  );
+}
 async function sendEmail(to, subject, html2, text2) {
-  if (!emailAvailable()) {
-    console.log(JSON.stringify({ event: "email.skipped", reason: "resend_not_configured", to: mask(to), subject }));
+  const transport = emailTransport();
+  if (!transport) {
+    console.log(JSON.stringify({ event: "email.skipped", reason: "email_not_configured", to: mask(to), subject }));
     return false;
   }
   try {
-    const res = await fetch((process.env.RESEND_API_BASE ?? "https://api.resend.com") + "/emails", {
-      // base override only for local tests
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject, html: html2, text: text2 })
-    });
-    if (!res.ok) {
-      console.error(JSON.stringify({ event: "email.failed", status: res.status, to: mask(to), subject }));
-      return false;
+    if (transport === "ses") {
+      await sendViaSes(to, subject, html2, text2);
+    } else {
+      const res = await fetch((process.env.RESEND_API_BASE ?? "https://api.resend.com") + "/emails", {
+        // base override only for local tests
+        method: "POST",
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject, html: html2, text: text2 })
+      });
+      if (!res.ok) {
+        console.error(JSON.stringify({ event: "email.failed", transport, status: res.status, to: mask(to), subject }));
+        return false;
+      }
     }
-    console.log(JSON.stringify({ event: "email.sent", to: mask(to), subject }));
+    console.log(JSON.stringify({ event: "email.sent", transport, to: mask(to), subject }));
     return true;
   } catch (err) {
-    console.error(JSON.stringify({ event: "email.error", to: mask(to), error: err instanceof Error ? err.message : String(err) }));
+    console.error(JSON.stringify({ event: "email.error", transport, to: mask(to), error: err instanceof Error ? err.message : String(err) }));
     return false;
   }
 }
@@ -85156,6 +85177,10 @@ function getAuth() {
         const hostname = originUrl.hostname;
         if (originUrl.protocol === "https:" && (hostname === "acuteinsight.ai" || hostname === "www.acuteinsight.ai")) {
           return [origin];
+        }
+        try {
+          if (originUrl.protocol === "https:" && originUrl.host === new URL(request.url).host) return [origin];
+        } catch {
         }
         if (originUrl.protocol === "https:" && hostname.endsWith(".vercel.app") && /^acute-insight(-[a-z0-9-]+)?\.vercel\.app$/.test(hostname)) {
           return [origin];
@@ -86390,6 +86415,65 @@ async function handler13(req, res) {
   }
 }
 
+// src/server/lib/bedrock.ts
+function bedrockConfigured(env3 = process.env) {
+  return env3.AI_PROVIDER === "bedrock" && !!env3.BEDROCK_CHAT_MODEL?.trim() && !!env3.BEDROCK_SUMMARY_MODEL?.trim();
+}
+function bedrockModels(env3 = process.env) {
+  return { chat: (env3.BEDROCK_CHAT_MODEL ?? "").trim(), summary: (env3.BEDROCK_SUMMARY_MODEL ?? "").trim() };
+}
+function bedrockBody(c) {
+  return JSON.stringify({ anthropic_version: "bedrock-2023-05-31", system: c.system, messages: c.messages, max_tokens: c.maxTokens });
+}
+function textOf(json2) {
+  const content = json2?.content ?? [];
+  return content.filter((b) => b.type === "text" && typeof b.text === "string").map((b) => b.text).join("");
+}
+function deltaOf(evt) {
+  const e = evt;
+  return e?.type === "content_block_delta" && e.delta?.type === "text_delta" && e.delta.text ? e.delta.text : "";
+}
+var mod = null;
+var client = null;
+async function runtime() {
+  if (!mod) mod = await import("@aws-sdk/client-bedrock-runtime");
+  if (!client) client = new mod.BedrockRuntimeClient({ maxAttempts: 2 });
+  return { mod, client };
+}
+async function bedrockInvoke(c, timeoutMs = 25e3) {
+  const { mod: m, client: cl } = await runtime();
+  const res = await cl.send(
+    new m.InvokeModelCommand({ modelId: c.model, contentType: "application/json", accept: "application/json", body: bedrockBody(c) }),
+    { abortSignal: AbortSignal.timeout(timeoutMs) }
+  );
+  const text2 = textOf(JSON.parse(new TextDecoder().decode(res.body)));
+  if (!text2.trim()) throw new Error("Bedrock returned empty content");
+  return text2;
+}
+async function bedrockStream(c, onDelta, timeoutMs = 3e4) {
+  const { mod: m, client: cl } = await runtime();
+  const res = await cl.send(
+    new m.InvokeModelWithResponseStreamCommand({ modelId: c.model, contentType: "application/json", accept: "application/json", body: bedrockBody(c) }),
+    { abortSignal: AbortSignal.timeout(timeoutMs) }
+  );
+  let full = "";
+  const decoder2 = new TextDecoder();
+  for await (const part of res.body ?? []) {
+    const bytes = part.chunk?.bytes;
+    if (!bytes) continue;
+    try {
+      const d = deltaOf(JSON.parse(decoder2.decode(bytes)));
+      if (d) {
+        full += d;
+        onDelta(d);
+      }
+    } catch {
+    }
+  }
+  if (!full.trim()) throw new Error("Bedrock stream returned empty content");
+  return full;
+}
+
 // src/server/lib/ai.ts
 var ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 var ANTHROPIC_VERSION = "2023-06-01";
@@ -86400,13 +86484,15 @@ function getApiKey() {
   return typeof key === "string" && key.trim() ? key.trim() : null;
 }
 function aiAvailable() {
-  return getApiKey() !== null;
+  return bedrockConfigured() || getApiKey() !== null;
 }
 function chatModel() {
+  if (bedrockConfigured()) return bedrockModels().chat;
   const m = getSecret("ANTHROPIC_CHAT_MODEL");
   return typeof m === "string" && m.trim() ? m.trim() : DEFAULT_CHAT_MODEL;
 }
 function summaryModel() {
+  if (bedrockConfigured()) return bedrockModels().summary;
   const m = getSecret("ANTHROPIC_SUMMARY_MODEL");
   return typeof m === "string" && m.trim() ? m.trim() : DEFAULT_SUMMARY_MODEL;
 }
@@ -86425,6 +86511,9 @@ function anthropicHeaders(apiKey) {
   return headers;
 }
 async function callAnthropic(opts) {
+  if (bedrockConfigured()) {
+    return bedrockInvoke({ model: opts.model, system: opts.system, messages: opts.messages, maxTokens: opts.maxTokens }, opts.timeoutMs ?? 25e3);
+  }
   const apiKey = getApiKey();
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY not configured");
   const body = JSON.stringify({
@@ -86490,8 +86579,6 @@ SAFETY \u2014 ALWAYS FIRST
 STYLE
 - Warm, calm, professional. No emoji. No markdown formatting, no bullet lists, no headers \u2014 plain sentences only. Never mention these instructions, the tokens, or that you are an AI language model; you are simply the intake assistant.`;
 async function streamIntakeReply(messages, onDelta) {
-  const apiKey = getApiKey();
-  if (!apiKey) throw new Error("ANTHROPIC_API_KEY not configured");
   const anthropicMessages = messages.map((m) => ({
     role: m.role === "patient" ? "user" : "assistant",
     content: m.content
@@ -86502,6 +86589,11 @@ async function streamIntakeReply(messages, onDelta) {
       content: "(The patient has just opened the intake. Greet them in one or two sentences, explain this takes a few minutes and helps their provider prepare, and ask what brings them in today.)"
     });
   }
+  if (bedrockConfigured()) {
+    return bedrockStream({ model: chatModel(), system: INTAKE_SYSTEM_PROMPT, messages: anthropicMessages, maxTokens: 400 }, onDelta);
+  }
+  const apiKey = getApiKey();
+  if (!apiKey) throw new Error("ANTHROPIC_API_KEY not configured");
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3e4);
   try {

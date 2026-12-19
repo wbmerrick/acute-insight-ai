@@ -95,6 +95,14 @@ export function getAuth() {
           return [origin];
         }
 
+        // Same origin as the request itself (e.g. the AWS staging address before DNS moves).
+        // A page calling its own host is not cross-site, so this widens nothing.
+        try {
+          if (originUrl.protocol === 'https:' && originUrl.host === new URL(request.url).host) return [origin];
+        } catch {
+          /* request.url unparsable — fall through */
+        }
+
         // This project's own Vercel preview/production deployments only — not every
         // *.vercel.app site on the internet (anyone can deploy one).
         if (originUrl.protocol === 'https:' && hostname.endsWith('.vercel.app') && /^acute-insight(-[a-z0-9-]+)?\.vercel\.app$/.test(hostname)) {

@@ -1,0 +1,75 @@
+# One-time AWS setup: lets GitHub Actions deploy Acute Insight without any stored AWS keys.
+#
+# AWS console → CloudFormation → Create stack → Upload this file → stack name "acute-insight-github".
+# Then copy the DeployRoleArn output into GitHub → repo Settings → Secrets and variables →
+# Actions → Variables → AWS_DEPLOY_ROLE_ARN.
+#
+# Prerequisite (once per account, in AWS CloudShell):
+#   npx aws-cdk@2 bootstrap aws://<ACCOUNT_ID>/us-east-2
+AWSTemplateFormatVersion: '2010-09-09'
+Description: GitHub Actions deploy role for Acute Insight (OIDC, main branch only)
+
+Parameters:
+  GitHubRepo:
+    Type: String
+    Default: wbmerrick/acute-insight-ai
+    Description: owner/repo allowed to deploy
+  CreateOidcProvider:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'true'
+    Description: "false if this account already has the token.actions.githubusercontent.com identity provider"
+
+Conditions:
+  MakeProvider: !Equals [!Ref CreateOidcProvider, 'true']
+
+Resources:
+  GitHubOidc:
+    Type: AWS::IAM::OIDCProvider
+    Condition: MakeProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: acute-insight-github-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                # Only the main branch can deploy — a pull request or fork cannot.
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepo}:ref:refs/heads/main
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # CDK deploys by assuming the roles `cdk bootstrap` created; it needs nothing broader.
+              - Effect: Allow
+                Action: sts:AssumeRole
+                Resource: !Sub arn:aws:iam::${AWS::AccountId}:role/cdk-hnb659fds-*
+              # Read stack outputs, and run admin tasks on the ops function after a deploy.
+              - Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Sub arn:aws:cloudformation:*:${AWS::AccountId}:stack/AcuteInsight/*
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !Sub arn:aws:lambda:*:${AWS::AccountId}:function:AcuteInsight-Ops*
+              # Restore workflow: upload the Supabase dump to the ops bucket (expires after 30 days).
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: arn:aws:s3:::acuteinsight-opsdata*/restore/*
+
+Outputs:
+  DeployRoleArn:
+    Value: !GetAtt DeployRole.Arn
+    Description: Put this in the GitHub repo variable AWS_DEPLOY_ROLE_ARN

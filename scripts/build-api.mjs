@@ -9,7 +9,7 @@ await build({
   target: 'node22',
   format: 'esm',
   outfile: 'api/index.js',
-  external: ['pg-native'],
+  external: ['pg-native', '@aws-sdk/*'], // AWS SDK is only reached on AWS deploys (Bedrock/SES), loaded lazily
   banner: {
     js: [
       "import { createRequire as __createRequire } from 'node:module';",
