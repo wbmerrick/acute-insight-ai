@@ -125,3 +125,23 @@ export function sqlForPg(dump: string): string {
     .join('\n');
   return `SET session_replication_role = replica;\n${body}\nSET session_replication_role = DEFAULT;`;
 }
+
+/**
+ * serverless-http settings for the Express app.
+ *
+ * - binary: response types sent base64 so API Gateway delivers the bytes intact
+ *   (Ace's Polly voice is audio/mpeg).
+ * - request: serverless-http builds a request whose fake socket is unreadable and
+ *   pre-fills req.body with the raw Buffer. Express 5's body parsers take that as
+ *   "already read" and skip, so JSON would reach handlers as a Buffer. Reopening
+ *   the socket and clearing body lets express.json()/raw() read the stream (which
+ *   replays the exact bytes — Stripe's signature check still sees them raw).
+ */
+export const LAMBDA_HTTP_OPTIONS = {
+  binary: ['image/*', 'font/*', 'audio/*', 'application/pdf', 'application/octet-stream'],
+  request(req: unknown) {
+    const r = req as { socket?: { readable?: boolean }; body?: unknown };
+    if (r.socket) r.socket.readable = true;
+    delete r.body;
+  },
+};

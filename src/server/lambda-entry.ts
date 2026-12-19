@@ -18,6 +18,7 @@ import {
   mergeSecret,
   sqlForPg,
   TASKS,
+  LAMBDA_HTTP_OPTIONS,
   type TaskEvent,
 } from './lib/aws-runtime';
 
@@ -51,7 +52,7 @@ async function boot() {
   // only has to match itself; a random per-instance value keeps the routes closed to the internet.
   if (!env.CRON_SECRET) env.CRON_SECRET = randomBytes(32).toString('hex');
   const { default: app } = await import('./app');
-  return serverlessHttp(app, { binary: ['image/*', 'font/*', 'application/pdf', 'application/octet-stream'] });
+  return serverlessHttp(app, LAMBDA_HTTP_OPTIONS);
 }
 
 function app() {
