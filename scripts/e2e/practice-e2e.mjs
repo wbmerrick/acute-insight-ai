@@ -179,10 +179,13 @@ r = await pt.j('/api/dispatch/visits', { method: 'POST', body: JSON.stringify({ 
 ok('follow-up cannot enter the marketplace', r.status === 409);
 
 // Lost usage row (recording failed after commit) is backfilled by the sweep
-const lost = sql(`insert into intake_sessions (user_id, practice_id, status, chief_complaint, responses) values ('${ptId}', ${A.id}, 'complete', 'lost usage', '[]'::jsonb) returning id`).split('\n')[0];
+const lost = sql(`insert into intake_sessions (user_id, practice_id, status, chief_complaint, responses, updated_at) values ('${ptId}', ${A.id}, 'complete', 'lost usage', '[]'::jsonb, now() - interval '2 hours') returning id`).split('\n')[0];
 ok('setup: completed clinic intake with no usage row', sql(`select count(*) from usage_events where intake_session_id=${lost}`) === '0');
 r = await fetch(BASE + '/api/practice/billing/sweep', { headers: { authorization: 'Bearer cron_stub' } }).then((y) => y.json());
 ok('sweep backfills the missing usage row', r.backfilled >= 1 && sql(`select count(*) from usage_events where intake_session_id=${lost}`) === '1', JSON.stringify(r));
+ok('backfilled row is dated to the intake completion, not the sweep', sql(`select abs(extract(epoch from (u.created_at - i.updated_at)))::int < 2 from usage_events u join intake_sessions i on i.id=u.intake_session_id where i.id=${lost}`) === 't');
+const lostMeter = (await (await fetch(STUB + '/__calls')).json()).filter((c) => c.url === '/v1/billing/meter_events').map((c) => new URLSearchParams(c.body)).find((p) => p.get('identifier') === `usage_${sql(`select id from usage_events where intake_session_id=${lost}`)}`);
+ok('Stripe meter event carries the completion timestamp', lostMeter && Math.abs(Number(lostMeter.get('timestamp')) - (Date.now() / 1000 - 7200)) < 120, lostMeter?.get('timestamp'));
 
 // Free allowance: set 5 included, the next intake is not billable
 sql(`update practices set included_intakes_per_month=5 where id=${A.id}`);

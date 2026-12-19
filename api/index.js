@@ -86274,7 +86274,9 @@ async function recordIntakeUsage(intakeSessionId, practiceId, now2 = /* @__PURE_
       billable,
       unitPriceCents: p.price,
       periodStart,
-      reportStatus: billable ? "pending" : "skipped"
+      reportStatus: billable ? "pending" : "skipped",
+      createdAt: now2
+      // when the intake completed — Stripe's event timestamp and billing period (matters for backfills)
     }).onConflictDoNothing({ target: usageEvents.intakeSessionId }).returning({ id: usageEvents.id, billable: usageEvents.billable, reportStatus: usageEvents.reportStatus });
     return row ?? null;
   });
