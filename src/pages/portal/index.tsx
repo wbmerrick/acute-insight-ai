@@ -24,6 +24,7 @@ interface IntakeSession {
   appointmentDate: string | null;
   providerName: string | null;
   createdAt: string;
+  practice: { name: string | null; phone: string | null } | null; // a clinic's intake — the clinic follows up
   visit: {
     id: number;
     status: 'pending_payment' | 'queued' | 'accepted' | 'completed' | 'cancelled';
@@ -103,6 +104,14 @@ function VisitStatus({ intake, onChanged }: { intake: IntakeSession; onChanged?:
   const disp = intake.aiBrief?.disposition;
   const v = intake.visit;
   if (!disp || disp.level === 'emergency') return null;
+  if (intake.practice) {
+    return (
+      <p className="mt-2 text-xs" style={{ color: 'hsl(var(--text-dim))', fontFamily: 'var(--font-sans)' }}>
+        Sent to {intake.practice.name ?? 'your clinic'} — they’ll follow up with you directly.
+        {intake.practice.phone ? <> Questions? Call <a href={`tel:${intake.practice.phone.replace(/[^0-9+]/g, '')}`} style={{ color: 'hsl(var(--primary))' }}>{intake.practice.phone}</a>.</> : null}
+      </p>
+    );
+  }
   const who = v?.clinicianName ? `${v.clinicianName}${v.clinicianCredential ? `, ${v.clinicianCredential}` : ''}` : 'A clinician';
   const pill = (text: string, h: string, pulse = false) => (
     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium" style={{ background: `hsl(${h} / 0.1)`, color: `hsl(${h})`, border: `1px solid hsl(${h} / 0.3)`, fontFamily: 'var(--font-sans)' }}>

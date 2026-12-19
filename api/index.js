@@ -87086,8 +87086,18 @@ async function reportUsage(usageId) {
     return permanent ? "failed" : "pending";
   }
 }
+async function backfillUsage(limit = 200) {
+  const missing = await db.select({ id: intakeSessions.id, practiceId: intakeSessions.practiceId, at: intakeSessions.updatedAt }).from(intakeSessions).leftJoin(usageEvents, eq(usageEvents.intakeSessionId, intakeSessions.id)).where(and(eq(intakeSessions.status, "complete"), isNotNull(intakeSessions.practiceId), eq(intakeSessions.sample, false), isNull2(usageEvents.id))).orderBy(asc(intakeSessions.updatedAt)).limit(limit);
+  let recorded = 0;
+  for (const m of missing) {
+    if (m.practiceId == null) continue;
+    const row = await recordIntakeUsage(m.id, m.practiceId, m.at ?? /* @__PURE__ */ new Date());
+    if (row) recorded += 1;
+  }
+  return recorded;
+}
 async function sweepUsage(limit = 200) {
-  const out = { checked: 0, reported: 0, pending: 0, failed: 0 };
+  const out = { backfilled: await backfillUsage(limit), checked: 0, reported: 0, pending: 0, failed: 0 };
   if (!meteredBillingConfigured()) return out;
   const rows = await db.select({ id: usageEvents.id }).from(usageEvents).innerJoin(practices, eq(practices.id, usageEvents.practiceId)).where(and(inArray(usageEvents.reportStatus, ["pending"]), isNotNull(practices.stripeCustomerId), lt(usageEvents.reportAttempts, MAX_REPORT_ATTEMPTS))).orderBy(asc(usageEvents.createdAt)).limit(limit);
   for (const r of rows) {
@@ -87162,6 +87172,11 @@ async function handler14(req, res) {
     const [existing] = await db.select({ id: intakeSessions.id, status: intakeSessions.status, practiceId: intakeSessions.practiceId, sample: intakeSessions.sample }).from(intakeSessions).where(and(eq(intakeSessions.id, intakeId), eq(intakeSessions.userId, session2.userId))).limit(1);
     if (!existing) return res.status(404).json({ error: "Intake session not found" });
     if (existing.status === "complete") return res.status(409).json({ error: "This intake is already complete. Start a new one for anything new." });
+    let practiceId = existing.practiceId;
+    if (practiceId == null && Number.isInteger(checkinId)) {
+      const [orig] = await db.select({ practiceId: intakeSessions.practiceId }).from(checkins).innerJoin(intakeSessions, eq(intakeSessions.id, checkins.intakeSessionId)).where(and(eq(checkins.id, Number(checkinId)), eq(checkins.patientUserId, session2.userId))).limit(1);
+      practiceId = orig?.practiceId ?? null;
+    }
     let brief = buildTemplateClinicalBrief(chiefComplaint, responses);
     if (aiAvailable()) {
       try {
@@ -87182,7 +87197,8 @@ async function handler14(req, res) {
       responses,
       aiSummary: brief.summary,
       aiFlags: brief.flags.length > 0 ? brief.flags : null,
-      aiBrief: brief
+      aiBrief: brief,
+      practiceId
     }).where(
       and(
         eq(intakeSessions.id, intakeId),
@@ -87192,9 +87208,9 @@ async function handler14(req, res) {
       )
     ).returning({ id: intakeSessions.id });
     if (!completed) return res.status(409).json({ error: "This intake is already complete. Start a new one for anything new." });
-    if (existing.practiceId && !existing.sample) {
+    if (practiceId && !existing.sample) {
       try {
-        const usage = await recordIntakeUsage(intakeId, existing.practiceId);
+        const usage = await recordIntakeUsage(intakeId, practiceId);
         if (usage && usage.reportStatus === "pending") void reportUsage(usage.id);
       } catch (err) {
         console.error(JSON.stringify({ event: "intake.complete.usage_failed", error: err instanceof Error ? err.message : String(err) }));
@@ -87225,7 +87241,7 @@ async function handler14(req, res) {
     } catch (err) {
       console.error(JSON.stringify({ event: "intake.complete.checkin_failed", error: err instanceof Error ? err.message : String(err) }));
     }
-    audit(req, { action: "intake.complete", actorUserId: session2.userId, actorRole: "patient", resourceType: "intake", resourceId: intakeId, patientUserId: session2.userId, practiceId: existing.practiceId ?? null, meta: { acuity: brief.disposition.level, checkinId: checkinId ?? null, escalated: checkin?.escalated ?? null } });
+    audit(req, { action: "intake.complete", actorUserId: session2.userId, actorRole: "patient", resourceType: "intake", resourceId: intakeId, patientUserId: session2.userId, practiceId: practiceId ?? null, meta: { acuity: brief.disposition.level, checkinId: checkinId ?? null, escalated: checkin?.escalated ?? null } });
     res.json({ ok: true, aiSummary: brief.summary, aiFlags: brief.flags, disposition: brief.disposition, checkin });
   } catch (error3) {
     console.error(

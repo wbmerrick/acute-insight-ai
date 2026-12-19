@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/client.js';
-import { intakeSessions } from '../../../../db/schema.js';
+import { intakeSessions, checkins } from '../../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { requireSession } from '../../../../lib/session.js';
 import { aiAvailable, generateClinicalBrief } from '../../../../lib/ai.js';
@@ -54,6 +54,19 @@ export default async function handler(req: Request, res: Response) {
     // never rewritten — a new concern is a new intake (and that is how the portal works).
     if (existing.status === 'complete') return res.status(409).json({ error: 'This intake is already complete. Start a new one for anything new.' });
 
+    // A follow-up that answers a clinic's check-in belongs to that clinic too: inherit the
+    // original intake's practice so it reaches the clinic's inbox (and never the marketplace).
+    let practiceId = existing.practiceId;
+    if (practiceId == null && Number.isInteger(checkinId)) {
+      const [orig] = await db
+        .select({ practiceId: intakeSessions.practiceId })
+        .from(checkins)
+        .innerJoin(intakeSessions, eq(intakeSessions.id, checkins.intakeSessionId))
+        .where(and(eq(checkins.id, Number(checkinId)), eq(checkins.patientUserId, session.userId)))
+        .limit(1);
+      practiceId = orig?.practiceId ?? null;
+    }
+
     // Deterministic brief always runs — a safety floor with a triage disposition
     // and flags. The LLM augments it into a full co-pilot brief when available,
     // but can never downgrade the disposition below the deterministic acuity.
@@ -84,6 +97,7 @@ export default async function handler(req: Request, res: Response) {
         aiSummary: brief.summary,
         aiFlags: brief.flags.length > 0 ? brief.flags : null,
         aiBrief: brief,
+        practiceId,
       })
       .where(
         and(
@@ -96,10 +110,10 @@ export default async function handler(req: Request, res: Response) {
     if (!completed) return res.status(409).json({ error: 'This intake is already complete. Start a new one for anything new.' });
 
     // Practice intake → one billable unit. Recorded after the clinical record is safe;
-    // a billing failure is logged and swept later, never surfaced to the patient.
-    if (existing.practiceId && !existing.sample) {
+    // a billing failure is logged and the billing sweep backfills it, never surfaced to the patient.
+    if (practiceId && !existing.sample) {
       try {
-        const usage = await recordIntakeUsage(intakeId, existing.practiceId);
+        const usage = await recordIntakeUsage(intakeId, practiceId);
         if (usage && usage.reportStatus === 'pending') void reportUsage(usage.id);
       } catch (err) {
         console.error(JSON.stringify({ event: 'intake.complete.usage_failed', error: err instanceof Error ? err.message : String(err) }));
@@ -133,7 +147,7 @@ export default async function handler(req: Request, res: Response) {
       console.error(JSON.stringify({ event: 'intake.complete.checkin_failed', error: err instanceof Error ? err.message : String(err) }));
     }
 
-    audit(req, { action: 'intake.complete', actorUserId: session.userId, actorRole: 'patient', resourceType: 'intake', resourceId: intakeId, patientUserId: session.userId, practiceId: existing.practiceId ?? null, meta: { acuity: brief.disposition.level, checkinId: checkinId ?? null, escalated: checkin?.escalated ?? null } });
+    audit(req, { action: 'intake.complete', actorUserId: session.userId, actorRole: 'patient', resourceType: 'intake', resourceId: intakeId, patientUserId: session.userId, practiceId: practiceId ?? null, meta: { acuity: brief.disposition.level, checkinId: checkinId ?? null, escalated: checkin?.escalated ?? null } });
     res.json({ ok: true, aiSummary: brief.summary, aiFlags: brief.flags, disposition: brief.disposition, checkin });
   } catch (error) {
     console.error(

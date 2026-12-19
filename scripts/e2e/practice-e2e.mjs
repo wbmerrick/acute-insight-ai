@@ -165,6 +165,25 @@ ok('billing sweep runs', typeof r.checked === 'number');
 s2 = await webhook({ id: 'evt_v', type: 'checkout.session.completed', data: { object: { id: 'cs_x', client_reference_id: '999999', metadata: { visit_id: '999999' } } } });
 ok('visit webhooks still route to visits (no regression)', s2 === 200);
 
+// Check-in follow-up for a clinic intake stays with the clinic (started from the plain /intake flow)
+const ckId = sql(`insert into checkins (intake_session_id, patient_user_id, reason, due_at, status, sent_at) values (${intakeA}, '${ptId}', 'urgent_intake', now(), 'sent', now()) returning id`).split('\n')[0];
+const fu = await pt.j('/api/intake/start', { method: 'POST' });
+r = await pt.j(`/api/intake/${fu.body.id}/complete`, { method: 'POST', body: JSON.stringify({ chiefComplaint: 'Still sore, maybe worse', checkinId: Number(ckId), outcome: 'worse', responses: [{ questionId: 'q0', question: 'How are you?', answer: 'Still sore, maybe worse' }] }) });
+ok('check-in follow-up completes', r.status === 200, `status=${r.status}`);
+ok('follow-up inherits the clinic (not a direct intake)', sql(`select coalesce(practice_id::text,'null') from intake_sessions where id=${fu.body.id}`) === String(A.id));
+r = await ownerA.j('/api/provider/intakes');
+ok('follow-up lands in the clinic inbox', r.body.some((i) => i.id === fu.body.id));
+r = await drDirect.j('/api/provider/intakes');
+ok('follow-up is not visible to direct providers', !r.body.some((i) => i.id === fu.body.id));
+r = await pt.j('/api/dispatch/visits', { method: 'POST', body: JSON.stringify({ intakeId: fu.body.id, state: 'TN' }) });
+ok('follow-up cannot enter the marketplace', r.status === 409);
+
+// Lost usage row (recording failed after commit) is backfilled by the sweep
+const lost = sql(`insert into intake_sessions (user_id, practice_id, status, chief_complaint, responses) values ('${ptId}', ${A.id}, 'complete', 'lost usage', '[]'::jsonb) returning id`).split('\n')[0];
+ok('setup: completed clinic intake with no usage row', sql(`select count(*) from usage_events where intake_session_id=${lost}`) === '0');
+r = await fetch(BASE + '/api/practice/billing/sweep', { headers: { authorization: 'Bearer cron_stub' } }).then((y) => y.json());
+ok('sweep backfills the missing usage row', r.backfilled >= 1 && sql(`select count(*) from usage_events where intake_session_id=${lost}`) === '1', JSON.stringify(r));
+
 // Free allowance: set 5 included, the next intake is not billable
 sql(`update practices set included_intakes_per_month=5 where id=${A.id}`);
 x = await practiceIntake(pt, slugA, 'Cough for four days');

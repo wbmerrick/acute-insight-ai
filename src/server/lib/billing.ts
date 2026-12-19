@@ -12,9 +12,10 @@
  * practice has a Stripe customer. Stripe accepts meter events up to 35 days old, so a
  * practice should finish billing setup within its first month.
  */
-import { and, asc, eq, inArray, isNotNull, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { practices, usageEvents } from '../db/schema.js';
+import { intakeSessions, practices, usageEvents } from '../db/schema.js';
+import { recordIntakeUsage } from './tenancy.js';
 import { stripeConfigured, stripePost, StripeError } from './stripe.js';
 
 export const MAX_REPORT_ATTEMPTS = 8;
@@ -89,9 +90,31 @@ export async function reportUsage(usageId: number): Promise<'reported' | 'pendin
   }
 }
 
-/** Retry pending usage for practices that now have a Stripe customer. Oldest first, bounded. */
-export async function sweepUsage(limit = 200): Promise<{ checked: number; reported: number; pending: number; failed: number }> {
-  const out = { checked: 0, reported: 0, pending: 0, failed: 0 };
+/**
+ * Completed clinic intakes with no usage row — recording failed after the intake
+ * committed. Record them now, dated to when the intake completed. Runs whether or
+ * not Stripe is configured: the ledger must be complete either way.
+ */
+export async function backfillUsage(limit = 200): Promise<number> {
+  const missing = await db
+    .select({ id: intakeSessions.id, practiceId: intakeSessions.practiceId, at: intakeSessions.updatedAt })
+    .from(intakeSessions)
+    .leftJoin(usageEvents, eq(usageEvents.intakeSessionId, intakeSessions.id))
+    .where(and(eq(intakeSessions.status, 'complete'), isNotNull(intakeSessions.practiceId), eq(intakeSessions.sample, false), isNull(usageEvents.id)))
+    .orderBy(asc(intakeSessions.updatedAt))
+    .limit(limit);
+  let recorded = 0;
+  for (const m of missing) {
+    if (m.practiceId == null) continue;
+    const row = await recordIntakeUsage(m.id, m.practiceId, m.at ?? new Date());
+    if (row) recorded += 1;
+  }
+  return recorded;
+}
+
+/** Backfill missing rows, then retry pending usage for practices that now have a Stripe customer. Oldest first, bounded. */
+export async function sweepUsage(limit = 200): Promise<{ backfilled: number; checked: number; reported: number; pending: number; failed: number }> {
+  const out = { backfilled: await backfillUsage(limit), checked: 0, reported: 0, pending: 0, failed: 0 };
   if (!meteredBillingConfigured()) return out;
   const rows = await db
     .select({ id: usageEvents.id })
